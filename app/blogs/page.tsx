@@ -7,6 +7,7 @@ import Footer from "@/components/portal/Footer";
 import { getBlogsPaginated, BlogData, getTotalBlogsCount } from "@/lib/blogs";
 import { BlogMediaImage } from "@/components/portal/BlogContentRenderer";
 import { motion, AnimatePresence } from "framer-motion";
+import { Breadcrumb } from '@/components/portal/Breadcrumb';
 
 const BLOG_LIMIT = 15;
 
@@ -115,6 +116,12 @@ export default function BlogsPage() {
         </div>
         
         <div className="container relative z-10 mx-auto px-4 text-center">
+          <div className="mb-8 text-left">
+            <Breadcrumb
+              tone="dark"
+              items={[{ label: 'Home', href: '/' }, { label: 'Blogs', href: '/blogs' }]}
+            />
+          </div>
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}

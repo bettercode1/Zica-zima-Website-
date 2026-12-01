@@ -6,7 +6,8 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import Navbar from "@/components/portal/Navbar";
-import { Course } from '@/lib/courses';
+import { Breadcrumb } from '@/components/portal/Breadcrumb';
+import { Course, getCourseTabName } from '@/lib/courses';
 import LazyImage from '@/components/ui/LazyImage';
 
 const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false });
@@ -76,19 +77,18 @@ export default function CourseDetailsClient({ course }: { course: Course }) {
 
       <div className="relative z-10 pt-6 pb-20 px-6 sm:px-10 lg:px-16 xl:px-24">
         <div className="max-w-[1800px] mx-auto">
-          {/* Back Link */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="mb-4"
           >
-            <Link 
-              href="/courses" 
-              className="inline-flex items-center gap-3 text-slate-400 hover:text-white transition-colors text-xs font-bold uppercase tracking-[0.3em] group"
-            >
-              <span className="material-symbols-outlined text-sm group-hover:-translate-x-2 transition-transform">arrow_back</span>
-              Back to Courses
-            </Link>
+            <Breadcrumb
+              tone="dark"
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'Courses', href: '/courses' },
+                { label: getCourseTabName(course), href: `/courses/${course.id}` },
+              ]}
+            />
           </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 xl:gap-24 items-start">

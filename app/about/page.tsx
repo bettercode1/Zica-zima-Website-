@@ -5,6 +5,7 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import Navbar from "@/components/portal/Navbar";
+import { Breadcrumb } from '@/components/portal/Breadcrumb';
 
 const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false });
 
@@ -19,6 +20,7 @@ export default function AboutPage() {
 
       <div className="pt-24 md:pt-32 pb-20 px-4 sm:px-8 lg:px-24 relative z-10">
         <div className="max-w-7xl mx-auto">
+          <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'About', href: '/about' }]} />
           {/* Header Section */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}

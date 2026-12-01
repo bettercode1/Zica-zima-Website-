@@ -5,6 +5,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import Navbar from "@/components/portal/Navbar";
+import { Breadcrumb } from '@/components/portal/Breadcrumb';
 import { alumniData, AlumniCard } from "@/components/portal/StarAlumni";
 
 const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false });
@@ -34,6 +35,10 @@ export default function AlumniPage() {
 
       <div className="relative z-10 pt-24 sm:pt-28 md:pt-32 pb-20 px-4 sm:px-8 lg:px-16 xl:px-24">
         <div className="max-w-7xl mx-auto">
+          <Breadcrumb
+            tone="dark"
+            items={[{ label: 'Home', href: '/' }, { label: 'The Legends', href: '/alumni' }]}
+          />
 
           {/* ── Page Header ── */}
           <motion.div

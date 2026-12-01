@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Navbar from '@/components/portal/Navbar';
 import Footer from '@/components/portal/Footer';
 import BlogContentRenderer, { BlogMediaImage } from '@/components/portal/BlogContentRenderer';
+import { Breadcrumb } from '@/components/portal/Breadcrumb';
 import { getBlogBySlug, getAllBlogs } from '@/lib/blogs';
 import { logger } from '@/lib/logger';
 import { notFound } from 'next/navigation';
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!blog) return {};
 
   return {
-    title: blog.meta.title,
+    title: blog.meta.title || 'Blog',
     description: blog.meta.description,
     keywords: blog.meta.keywords,
   };
@@ -73,6 +74,16 @@ export default async function BlogDetail({ params }: Props) {
         )}
         <div className="absolute inset-0 bg-slate-950/45" />
         <div className="container relative z-10 mx-auto px-4 text-center">
+          <div className="mb-8 text-left">
+            <Breadcrumb
+              tone="dark"
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'Blogs', href: '/blogs' },
+                { label: blog.title, href: `/blogs/${blog.slug}` },
+              ]}
+            />
+          </div>
           <div className="mb-6 inline-block rounded-full bg-orange-600 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
             {blog.category}
           </div>

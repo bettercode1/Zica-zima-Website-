@@ -12,7 +12,10 @@ const plusJakarta = Plus_Jakarta_Sans({subsets:['latin'],variable:'--font-headli
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.zicazimapcmc.com'),
-  title: 'ZICA ZIMA PCMC | Animation & Film Making Institute',
+  title: {
+    default: 'ZICA ZIMA PCMC | Animation & Film Making Institute',
+    template: '%s | ZICA ZIMA PCMC',
+  },
   description: 'Premier Animation, VFX, and Film Making Institute in PCMC. Backed by Zee Learn.',
   keywords: [
     'anime characters', 'vfx full form', 'vfx', 'anime character names', 'animation courses',

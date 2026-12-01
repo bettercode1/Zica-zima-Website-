@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'The Legends | ZICA ZIMA PCMC — Bollywood & Industry Achievers',
+  title: {
+    absolute: 'The Legends | ZICA ZIMA PCMC — Bollywood & Industry Achievers',
+  },
   description:
     'Meet the star alumni of ZICA ZIMA Pimpri Chinchwad — National Award winners, Bollywood film editors, directors, VFX supervisors, and cinematographers who trained at our institute.',
   openGraph: {

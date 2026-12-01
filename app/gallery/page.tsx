@@ -6,6 +6,7 @@ import Footer from '@/components/portal/Footer';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Breadcrumb } from '@/components/portal/Breadcrumb';
 
 const tabs = ['All', 'Student works', 'Events', 'Campus', 'Alumni'] as const;
 type Tab = typeof tabs[number];
@@ -112,6 +113,12 @@ export default function GalleryPage() {
         </div>
         
         <div className="relative z-10 container mx-auto px-4">
+          <div className="mb-8 text-left">
+            <Breadcrumb
+              tone="dark"
+              items={[{ label: 'Home', href: '/' }, { label: 'Gallery', href: '/gallery' }]}
+            />
+          </div>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

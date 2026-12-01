@@ -7,6 +7,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/components/portal/Navbar';
+import { Breadcrumb } from '@/components/portal/Breadcrumb';
 import type { BvocProgram, MedhaviProgramContent, SyllabusSemester } from '@/lib/bvocSyllabus';
 
 const Footer = dynamic(() => import('@/components/portal/Footer'), { ssr: false });
@@ -479,17 +480,13 @@ export default function BvocProgramPage({ program }: { program: BvocProgram }) {
 
       <div className="relative z-10 pt-24 md:pt-28 pb-10 px-3 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-4">
-            <Link
-              href="/courses?brand=degree"
-              className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 text-[10px] font-black uppercase tracking-[0.2em] transition-colors group"
-            >
-              <span className="material-symbols-outlined text-sm group-hover:-translate-x-1 transition-transform">
-                arrow_back
-              </span>
-              Degree Courses
-            </Link>
-          </motion.div>
+          <Breadcrumb
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'Courses', href: '/courses' },
+              { label: program.title, href: `/courses/degree/${program.id}` },
+            ]}
+          />
 
           <motion.header
             initial={{ opacity: 0, y: 16 }}

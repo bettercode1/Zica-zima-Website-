@@ -2610,3 +2610,29 @@ export const zimaCourses: Course[] = [
 export function getCourseById(id: string): Course | undefined {
   return [...zicaCourses, ...zimaCourses].find(course => course.id === id);
 }
+
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'the', 'in', 'of', 'for', 'to', 'on']);
+const ACRONYMS = new Set(['ui', 'ux', 'vfx', 'tv', 'cgi', 'ai', 'pcdp', 'pdp', '2d', '3d']);
+
+function toTabCase(value: string) {
+  return value
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word, index) => {
+      const core = word.replace(/^[^\w]+|[^\w]+$/g, '');
+      const lower = core.toLowerCase();
+      let cased = lower.charAt(0).toUpperCase() + lower.slice(1);
+      if (index > 0 && SMALL_WORDS.has(lower)) cased = lower;
+      else if (ACRONYMS.has(lower) || /\d/.test(core)) cased = core.toUpperCase();
+      return core ? word.replace(core, cased) : word;
+    })
+    .join(' ');
+}
+
+/** Course name used in the browser tab and the on-page trail. */
+export function getCourseTabName(course: Pick<Course, 'name' | 'curriculum'>): string {
+  const fullTitle = (course.curriculum?.title || course.name).toUpperCase();
+  const splitIndex = fullTitle.indexOf(' IN ');
+  const raw = splitIndex === -1 ? course.name : fullTitle.slice(splitIndex + 4);
+  return toTabCase(raw);
+}
