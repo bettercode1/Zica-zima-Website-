@@ -1,16 +1,33 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import Navbar from "@/components/portal/Navbar";
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
-import { alumniData, AlumniCard } from "@/components/portal/StarAlumni";
+import { alumniData, AlumniCard, type AlumniEntry } from "@/components/portal/StarAlumni";
+import { getCmsPlacements, mapPlacementToAlumniCard } from '@/lib/websiteCms';
 
 const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false });
 
 export default function AlumniPage() {
+  const [entries, setEntries] = useState<AlumniEntry[]>(alumniData);
+
+  useEffect(() => {
+    let cancelled = false;
+    getCmsPlacements()
+      .then((rows) => {
+        if (!cancelled && rows.length > 0) {
+          setEntries(rows.map(mapPlacementToAlumniCard));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <main
       className="min-h-screen selection:bg-orange-500/20 relative overflow-hidden"
@@ -37,7 +54,7 @@ export default function AlumniPage() {
         <div className="max-w-7xl mx-auto">
           <Breadcrumb
             tone="dark"
-            items={[{ label: 'Home', href: '/' }, { label: 'The Legends', href: '/alumni' }]}
+            items={[{ label: 'Home', href: '/' }, { label: 'Alumni', href: '/alumni' }]}
           />
 
           {/* ── Page Header ── */}
@@ -70,8 +87,8 @@ export default function AlumniPage() {
 
           {/* ── Alumni Grid ── */}
           <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-            {alumniData.map((alumni, index) => (
-              <AlumniCard key={alumni.name} alumni={alumni} index={index} dark />
+            {entries.map((alumni, index) => (
+              <AlumniCard key={`${alumni.name}-${index}`} alumni={alumni} index={index} dark />
             ))}
           </div>
 

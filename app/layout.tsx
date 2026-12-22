@@ -13,38 +13,11 @@ const plusJakarta = Plus_Jakarta_Sans({subsets:['latin'],variable:'--font-headli
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.zicazimapcmc.com'),
   title: {
-    default: 'ZICA ZIMA PCMC | Animation & Film Making Institute',
+    default: 'ZICA ZIMA PCMC | Animation, VFX and Filmmaking Institute in Pimpri Chinchwad',
     template: '%s | ZICA ZIMA PCMC',
   },
-  description: 'Premier Animation, VFX, and Film Making Institute in PCMC. Backed by Zee Learn.',
-  keywords: [
-    'anime characters', 'vfx full form', 'vfx', 'anime character names', 'animation courses',
-    '3d animation', 'Animation institute in PCMC', '3D animation institute in Chinchwad',
-    'Graphic design courses in Chinchwad', 'VFX courses in Chinchwad', '2D animation classes in Chinchwad',
-    'Film making course in PCMC', 'UI UX design course in Chinchwad', 'graphic design',
-    'graphics and design', 'graphic design graphic design', 'design graphic design',
-    'design in graphic design', 'graphics in design', 'graphic design graphic',
-    'design of graphics', '3d in animation', 'animation 3d animation',
-    'graphic designer graphic designer', '3d and animation', 'graphic design programs',
-    'graphic artist programs', 'graphic design courses', 'graphic design class',
-    'graphic and design course', 'class graphic design', 'motion graphics',
-    'and motion graphics', 'graphic design what', 'graphic designer does what',
-    'creative designing', 'job in animation', 'graphic designing near me',
-    'ZICA Pune', 'ZIMA Pune', 'ZICA Pimpri Chinchwad', 'animation institute Pune', 
-    'VFX institute Pune', 'film making courses', 'cinematography courses', 'game design courses', 
-    '3D animation training', 'Maya training', 'Houdini courses', 'Unreal Engine training', 
-    'authorized Unreal Engine center', '100% placement assistance', 'interior design courses', 
-    'fashion design courses', 'sound engineering courses', 'film editing courses', 'acting courses', 
-    'MKCL certified', 'Zee Learn', 'Medhavi Skills University', 'Skill India', 'animation career', 
-    'VFX jobs', 'game designer jobs', 'animation course fees Pune', 'best animation institute Maharashtra', 
-    'digital arts PCMC', 'character animation', 'rigging courses', 'compositing training', 
-    'visual storytelling', 'concept art', 'storyboarding', 'CGI courses', 'animation rendering', 
-    'professional animation training', 'animation course admission 2026', 'career counseling animation', 
-    'VFX career India', 'film making career', 'visual effects training', 'animation portfolio development', 
-    'demo reel creation', 'game art design', 'PCDP 3D animation', 'PDP courses', 'diploma animation', 
-    'animation certification', 'pre-production courses', 'post-production training', 'motion capture', 
-    'virtual production'
-  ],
+  description:
+    'ZICA ZIMA PCMC is an animation, VFX, design, and filmmaking institute in Pimpri Chinchwad, Pune. Explore courses, Saturday demo workshops, and admissions.',
   verification: {
     google:
       process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
@@ -64,6 +37,31 @@ export default function RootLayout({
       className={cn("antialiased scroll-smooth", inter.variable, plusJakarta.variable)}
     >
       <head>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'EducationalOrganization',
+              name: 'ZICA ZIMA PCMC',
+              alternateName: 'Zee Institute of Creative Art & Zee Institute of Media Arts PCMC',
+              url: 'https://www.zicazimapcmc.com',
+              email: 'admissions@zicazimapcmc.com',
+              telephone: ['+91-9028757041', '+91-9028757042'],
+              address: {
+                '@type': 'PostalAddress',
+                streetAddress: "C701-C706, Gera's Imperium Gateway, Nashik Phata Metro Station, Pimpri",
+                addressLocality: 'Pune',
+                addressRegion: 'MH',
+                addressCountry: 'IN',
+              },
+            }),
+          }}
+        />
         <GoogleAnalytics />
         <GoogleTagManagerHead />
       </head>

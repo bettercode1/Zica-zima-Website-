@@ -1,43 +1,57 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import LazyImage from '@/components/ui/LazyImage';
 
-import { zicaCourses, zimaCourses } from '@/lib/courses';
+import { zicaCourses, zimaCourses, type Course } from '@/lib/courses';
+import { getMergedCourses } from '@/lib/websiteCms';
 
-const zicaShowcase = zicaCourses
-  .filter(c => ['zica-1', 'zica-12', 'zica-20'].includes(c.id))
-  .map((c) => ({
-    id: c.id,
-    title: c.name,
-    description: c.description,
-    icon: c.icon,
-    color: c.color,
-    image: c.image,
-    duration: c.duration,
-    level: c.level,
-    feeRange: c.feeRange
-  }));
-
-const zimaShowcase = zimaCourses
-  .filter(c => ['zima-8', 'zima-9', 'zima-1'].includes(c.id))
-  .map((c) => ({
-    id: c.id,
-    title: c.name,
-    description: c.description,
-    icon: c.icon,
-    color: c.color,
-    image: c.image,
-    duration: c.duration,
-    level: c.level,
-    feeRange: c.feeRange
-  }));
+function toShowcase(courses: Course[], ids: string[]) {
+  return courses
+    .filter((c) => ids.includes(c.id))
+    .map((c) => ({
+      id: c.id,
+      title: c.name,
+      description: c.description,
+      icon: c.icon,
+      color: c.color,
+      image: c.image,
+      duration: c.duration,
+      level: c.level,
+      feeRange: c.feeRange,
+    }));
+}
 
 export default function CourseShowcase() {
   const [activeTab, setActiveTab] = useState<'zica' | 'zima'>('zica');
+  const [zicaList, setZicaList] = useState(zicaCourses);
+  const [zimaList, setZimaList] = useState(zimaCourses);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMergedCourses()
+      .then(({ zica, zima }) => {
+        if (cancelled) return;
+        setZicaList(zica);
+        setZimaList(zima);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const zicaShowcase = useMemo(
+    () => toShowcase(zicaList, ['zica-1', 'zica-12', 'zica-20']),
+    [zicaList]
+  );
+  const zimaShowcase = useMemo(
+    () => toShowcase(zimaList, ['zima-8', 'zima-9', 'zima-1']),
+    [zimaList]
+  );
 
   const courses = activeTab === 'zica' ? zicaShowcase : zimaShowcase;
 

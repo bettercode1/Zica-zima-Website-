@@ -1,9 +1,11 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { CAMPUS_ADDRESS_FULL, CAMPUS_MAPS_URL } from '@/lib/campus';
+import { getCmsAffiliations } from '@/lib/websiteCms';
 
 const HIGHLIGHTS = [
   'Prime PCMC Location',
@@ -24,7 +26,7 @@ type AffiliationPartner = {
 
 const SPPU_LOGO = '/image/affilations/Savitribai_Phule_Pune_University_Logo.png';
 
-const AFFILIATION_PARTNERS: AffiliationPartner[] = [
+const LOCAL_AFFILIATION_PARTNERS: AffiliationPartner[] = [
   {
     src: '/image/affilations/ZEE_Media.png',
     alt: 'Zee Media Corporation Limited',
@@ -50,6 +52,14 @@ const AFFILIATION_PARTNERS: AffiliationPartner[] = [
     imageScale: '',
   },
   {
+    src: '/image/affilations/PA_Inamdar_University.png',
+    alt: 'Dr. P. A. Inamdar University',
+    label: 'University Partner',
+    sublabel: 'Dr. P. A. Inamdar University',
+    labelColor: 'text-blue-700',
+    imageScale: '',
+  },
+  {
     src: '/image/affilations/Gedu_Logo_Extended_RGB.svg',
     alt: 'Gedu Global Education',
     label: 'Education Partner',
@@ -72,6 +82,14 @@ const AFFILIATION_PARTNERS: AffiliationPartner[] = [
     sublabel: 'Skill Development',
     labelColor: 'text-orange-600',
     imageScale: 'brightness-90 contrast-125',
+  },
+  {
+    src: '/image/affilations/wadhwani.svg',
+    alt: 'Wadhwani Foundation',
+    label: 'Skill Partner',
+    sublabel: 'Wadhwani Foundation',
+    labelColor: 'text-rose-700',
+    imageScale: '',
   },
 ];
 
@@ -164,6 +182,27 @@ function PuneUniversityCertCard() {
             </p>
           </div>
 
+          <div className="grid grid-cols-1 xs:grid-cols-3 gap-2.5 sm:gap-3">
+            {[
+              { duration: '1 Year', award: 'Diploma', nsqf: 'NSQF Level 5' },
+              { duration: '2 Years', award: 'Advanced Diploma', nsqf: 'NSQF Level 6' },
+              { duration: '3 Years', award: 'B.Voc Degree', nsqf: 'NSQF Level 7' },
+            ].map((option) => (
+              <div
+                key={option.award}
+                className="rounded-xl border border-orange-100 bg-orange-50/70 px-3 py-3 text-left"
+              >
+                <p className="text-[10px] font-black uppercase tracking-widest text-orange-600">
+                  {option.duration}
+                </p>
+                <p className="mt-1 text-sm font-black text-[#141a3b] leading-tight">{option.award}</p>
+                <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  {option.nsqf}
+                </p>
+              </div>
+            ))}
+          </div>
+
           <Link
             href="/courses/degree/bvoc-animation/"
             className="inline-flex items-center justify-center gap-2 w-full sm:w-auto kinetic-gradient text-white font-bold text-sm sm:text-base px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl shadow-lg shadow-orange-500/25 transition-all duration-300 hover:shadow-orange-500/35 hover:gap-3"
@@ -192,6 +231,7 @@ function AffiliationLogoCard({ partner }: { partner: AffiliationPartner }) {
           width={280}
           height={112}
           className={`max-h-full w-auto max-w-[85%] object-contain ${partner.imageScale ?? ''}`}
+          unoptimized={partner.src.startsWith('http')}
         />
       </div>
       <div className="mt-3 flex flex-col items-center gap-0.5">
@@ -209,6 +249,20 @@ function AffiliationLogoCard({ partner }: { partner: AffiliationPartner }) {
 }
 
 export default function NewLocationSection() {
+  const [partners, setPartners] = useState<AffiliationPartner[]>(LOCAL_AFFILIATION_PARTNERS);
+
+  useEffect(() => {
+    let cancelled = false;
+    getCmsAffiliations()
+      .then((rows) => {
+        if (!cancelled && rows.length > 0) setPartners(rows);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <section
       id="new-location"
@@ -337,9 +391,9 @@ export default function NewLocationSection() {
               />
 
               <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-5">
-                {AFFILIATION_PARTNERS.map((partner, index) => (
+                {partners.map((partner, index) => (
                   <motion.div
-                    key={partner.alt}
+                    key={`${partner.alt}-${index}`}
                     initial={false}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}

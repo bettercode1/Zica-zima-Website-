@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gallery',
-  description: 'Student work, campus, and events at ZICA ZIMA PCMC.',
+  title: 'Gallery of Student Work and Campus',
+  description: 'Student work, campus life, and events at ZICA ZIMA PCMC in Pimpri Chinchwad.',
 };
 
 export default function GalleryLayout({ children }: { children: React.ReactNode }) {

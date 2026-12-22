@@ -23,12 +23,21 @@ function getDb() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, phone, email, course, message } = body;
+    const { name, phone, email, course, message, source, category, pageUrl } = body;
+    const resolvedCourse = typeof course === 'string' && course.trim() ? course.trim() : 'General Enquiry';
+    const resolvedName = typeof name === 'string' ? name.trim() : '';
+    const resolvedPhone = typeof phone === 'string' ? phone.trim() : String(phone ?? '').trim();
+    const resolvedEmail = typeof email === 'string' && email.trim() ? email.trim() : null;
+    const resolvedMessage = typeof message === 'string' && message.trim() ? message.trim() : null;
+    const resolvedCategory = typeof category === 'string' && category.trim() ? category.trim() : null;
+    const resolvedPageUrl = typeof pageUrl === 'string' && pageUrl.trim() ? pageUrl.trim() : null;
+    const resolvedSource =
+      typeof source === 'string' && source.trim() ? source.trim() : 'website-contact-form';
 
     /* ── 1. Validate ── */
-    if (!name || !phone || !course) {
+    if (!resolvedName || !resolvedPhone) {
       return NextResponse.json(
-        { error: 'Name, phone, and course are required.' },
+        { error: 'Name and phone are required.' },
         { status: 400 }
       );
     }
@@ -36,13 +45,15 @@ export async function POST(req: NextRequest) {
     /* ── 2. Save to Firestore → "enquiries" collection ── */
     const db = getDb();
     const docRef = await addDoc(collection(db, 'enquiries'), {
-      name,
-      phone,
-      email:   email   || null,
-      course,
-      message: message || null,
-      status:  'new',
-      source:  'website-contact-form',
+      name: resolvedName,
+      phone: resolvedPhone,
+      email: resolvedEmail,
+      course: resolvedCourse,
+      category: resolvedCategory,
+      message: resolvedMessage,
+      pageUrl: resolvedPageUrl,
+      status: 'new',
+      source: resolvedSource,
       submittedAt: serverTimestamp(),
     });
 

@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { motion, AnimatePresence } from 'framer-motion';
-import type { PromotionalOffer } from '@/lib/offers';
+import { motion } from 'framer-motion';
 
 const FilmReels = dynamic(
   () => import('@/components/ui/FilmReels').then((mod) => mod.FilmReels),
@@ -40,8 +39,6 @@ function shouldLoadHeroVideo() {
 
 export default function Hero() {
   const [mounted, setMounted] = useState(false);
-  const [offers, setOffers] = useState<PromotionalOffer[]>([]);
-  const [currentOfferIndex, setCurrentOfferIndex] = useState(0);
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
   const [shouldLoadReels, setShouldLoadReels] = useState(false);
 
@@ -64,26 +61,12 @@ export default function Hero() {
       videoTimer = window.setTimeout(() => setShouldLoadVideo(true), 8000);
     }
 
-    const loadOffers = () => {
-      void import('@/lib/offers')
-        .then(({ getPromotionalOffers }) => getPromotionalOffers())
-        .then((data) => {
-          if (data && data.length > 0) {
-            setOffers(data);
-          } else {
-            setOffers([{ id: 'default', text: 'Offers are Coming Soon! Stay in Touch.', active: true, priority: 0, createdAt: new Date() }]);
-          }
-        });
-    };
-
     const loadReels = () => setShouldLoadReels(true);
 
     const idleCallback = window.requestIdleCallback;
     if (typeof idleCallback === 'function') {
-      idleCallback(loadOffers, { timeout: 5000 });
       idleCallback(loadReels, { timeout: 7000 });
     } else {
-      setTimeout(loadOffers, 3000);
       setTimeout(loadReels, 5000);
     }
 
@@ -92,16 +75,8 @@ export default function Hero() {
     };
   }, []);
 
-  useEffect(() => {
-    if (offers.length <= 1) return;
-    const interval = setInterval(() => {
-      setCurrentOfferIndex((prev) => (prev + 1) % offers.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [offers]);
-
   return (
-    <section className="relative min-h-[85vh] md:h-[90vh] flex flex-col overflow-hidden bg-black sm:px-8 lg:px-24">
+    <section className="relative min-h-[85vh] md:h-[88vh] flex flex-col overflow-hidden bg-black sm:px-8 lg:px-24">
       {/* Background Video */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -130,40 +105,6 @@ export default function Hero() {
       </div>
       {shouldLoadReels && <FilmReels />}
 
-      {/* Offers Top Ticker — in document flow on mobile so headline sits below it */}
-      <div className="relative md:absolute md:top-0 md:left-0 w-full z-40 shrink-0 bg-orange-600/90 backdrop-blur-md py-2 md:py-2 overflow-hidden border-b border-orange-400/30">
-        <motion.div 
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-          className="flex whitespace-nowrap items-center gap-6 md:gap-10 w-max"
-        >
-          {/* We repeat the group of offers to create a seamless loop */}
-          {[...Array(4)].map((_, groupIndex) => (
-            <div key={groupIndex} className="flex items-center gap-6 md:gap-10">
-              {offers.length > 0 ? (
-                offers.map((offer, i) => (
-                  <div key={`${groupIndex}-${i}`} className="flex items-center gap-6 md:gap-10">
-                    <span className="text-white font-black text-[10px] md:text-sm uppercase tracking-[0.15em] md:tracking-[0.2em] flex items-center gap-2 md:gap-3 px-3 md:px-0">
-                      <span className="material-symbols-outlined text-[12px] md:text-sm animate-pulse shrink-0">stars</span>
-                      {offer.text}
-                    </span>
-                    <span className="text-white/30 font-black text-sm uppercase tracking-[0.2em]">•••</span>
-                  </div>
-                ))
-              ) : (
-                <div className="flex items-center gap-6 md:gap-10">
-                  <span className="text-white font-black text-[10px] md:text-sm uppercase tracking-[0.15em] md:tracking-[0.2em] flex items-center gap-2 md:gap-3 px-3 md:px-0">
-                    <span className="material-symbols-outlined text-[12px] md:text-sm animate-pulse shrink-0">stars</span>
-                    Loading Offers...
-                  </span>
-                  <span className="text-white/30 font-black text-sm uppercase tracking-[0.2em]">•••</span>
-                </div>
-              )}
-            </div>
-          ))}
-        </motion.div>
-      </div>
-      
       <div className="container mx-auto relative z-30 flex flex-col items-center md:items-start justify-center flex-1 w-full px-4 sm:px-0 pt-8 pb-10 md:pt-14 md:pb-0">
         <div className="max-w-4xl w-full text-center md:text-left">
           {/* Main Content Area */}
@@ -192,17 +133,29 @@ export default function Hero() {
               </span>
             </motion.h1>
 
+            <motion.p
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.25, ease: "easeOut" }}
+              className="max-w-2xl text-sm font-medium leading-relaxed text-white/85 md:text-lg"
+            >
+              Animation, VFX, filmmaking, and media arts at one PCMC campus. Courses start from 1 month to 3 and 4 year degree courses and Master degree programmes, with an affordable fee structure.
+            </motion.p>
+
             <motion.div 
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
               className="flex flex-col items-center md:items-start gap-8 w-full"
             >
-              <Link href="/courses">
-                <button className="kinetic-gradient text-white px-8 md:px-10 py-3.5 md:py-4 rounded-full font-bold text-base md:text-lg shadow-xl hover:shadow-orange-500/40 transition-all active:scale-95 duration-200">
-                  Start Your Creative Journey
-                </button>
-              </Link>
+              <div className="flex flex-col sm:flex-row items-center gap-3">
+                <Link href="/workshop/" className="kinetic-gradient text-white px-8 md:px-10 py-3.5 md:py-4 rounded-full font-bold text-base md:text-lg shadow-xl hover:shadow-orange-500/40 transition-all active:scale-95 duration-200">
+                  Book a Demo
+                </Link>
+                <Link href="/courses/" className="rounded-full border border-white/40 bg-white/10 px-8 py-3.5 text-base font-bold text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-[#141a3b] md:px-10 md:py-4 md:text-lg">
+                  Explore Courses
+                </Link>
+              </div>
 
               {shouldLoadReels && (
                 <div className="w-full md:hidden">

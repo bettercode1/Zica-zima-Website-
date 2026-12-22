@@ -1,12 +1,12 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { unstable_cache } from 'next/cache';
 import styles from './BlogSection.module.css';
-import { getAllBlogs, type BlogData } from '@/lib/blogs';
+import { getAllBlogs, getBlogCardDescription, type BlogData } from '@/lib/blogs';
+import { BlogMediaImage } from '@/components/portal/BlogContentRenderer';
 
 const getHomeBlogs = unstable_cache(
   async () => (await getAllBlogs()).slice(0, 4),
-  ['home-blogs'],
+  ['home-blogs-v2'],
   { revalidate: 3600 }
 );
 
@@ -23,18 +23,14 @@ const BlogCard = ({
   bgImage?: string;
   date?: string;
 }) => {
-  const canOptimize = Boolean(bgImage) && !bgImage?.startsWith('data:');
-
   return (
     <div className={`${styles.card} group bg-slate-900 p-px`}>
       <div className="absolute inset-px overflow-hidden rounded-[0.9rem] bg-slate-800">
-        {canOptimize && bgImage ? (
-          <Image
+        {bgImage ? (
+          <BlogMediaImage
             src={bgImage}
             alt={title}
             fill
-            sizes="(max-width: 768px) 100vw, 25vw"
-            quality={60}
             className="object-cover opacity-60"
           />
         ) : null}
@@ -55,11 +51,6 @@ const BlogCard = ({
   );
 };
 
-function cardDescription(blog: BlogData) {
-  const description = blog.meta?.description || blog.title || '';
-  return description.slice(0, 100) + (blog.meta?.description ? '...' : '');
-}
-
 export default async function BlogSection() {
   const blogs = await getHomeBlogs();
 
@@ -76,11 +67,11 @@ export default async function BlogSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 lg:gap-8 justify-items-center w-full min-h-[400px]">
-          {blogs.map((blog) => (
+          {blogs.map((blog: BlogData) => (
             <BlogCard
               key={blog.slug}
               title={blog.title}
-              desc={cardDescription(blog)}
+              desc={getBlogCardDescription(blog)}
               link={`/blogs/${blog.slug}`}
               bgImage={blog.coverImage}
               date={blog.date}

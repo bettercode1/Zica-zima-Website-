@@ -1,21 +1,20 @@
 'use client';
 
 import { motion, Variants } from "framer-motion";
-import { GlowCard } from "@/components/ui/spotlight-card";
 
 const features = [
   {
     icon: 'school',
     title: 'Industry Curriculum',
     description:
-      'Our modules are co-developed with leading studios like Pixar and Double Negative to ensure you learn what the market demands.',
+      'Our modules follow industry tools and production workflows used in animation, VFX, design, and filmmaking studios.',
     bg: 'bg-white/40',
   },
   {
     icon: 'work_history',
     title: 'Placement Guidance',
     description:
-      'Dedicated career cell with mock interviews, portfolio building workshops, and direct campus recruitment from top MNCs.',
+      'Career guidance with mock interviews, portfolio reviews, and introductions to hiring partners. Job offers are not guaranteed.',
     bg: 'bg-white/40',
   },
   {
@@ -61,27 +60,24 @@ export default function WhyUs() {
       <div className="hidden md:block absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#38bdf8]/5 rounded-full blur-[100px] -z-10 pointer-events-none" />
 
       <div className="container mx-auto relative z-10">
-        <div className="flex flex-col lg:flex-row gap-12 md:gap-20 items-center lg:items-start">
-          {/* Left Sticky Text */}
+        <div className="flex flex-col gap-10">
           <motion.div 
             initial={false}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8 }}
-            className="lg:w-1/3 lg:sticky top-32 text-center lg:text-left"
+            className="mx-auto max-w-3xl text-center"
           >
             <span className="text-orange-500 font-black text-[10px] md:text-xs uppercase tracking-[0.4em] block mb-3 md:mb-4">Why Choose Us</span>
             <h2 className="font-headline text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4 md:mb-6 leading-[1.15] md:leading-tight text-slate-900">
-              Designed for the <br className="hidden lg:block"/>
-              <span className="bg-clip-text text-transparent bg-gradient-to-br from-[#ff7b1c] to-[#f1711c]">Next Gen</span> <br className="hidden lg:block"/>
-              of Creators.
+              Designed for the <span className="bg-clip-text text-transparent bg-gradient-to-br from-[#ff7b1c] to-[#f1711c]">Next Gen</span> of Creators.
             </h2>
-            <p className="text-slate-600 mb-6 md:mb-8 leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium text-xs xs:text-sm sm:text-base md:text-lg opacity-90">
+            <p className="text-slate-600 mb-6 leading-relaxed max-w-2xl mx-auto font-medium text-xs xs:text-sm sm:text-base md:text-lg opacity-90">
               We don&apos;t just teach software; we build careers through a
               curriculum that mirrors the fast-paced animation industry.
             </p>
-            <div className="space-y-4 inline-block text-left w-full max-w-sm sm:max-w-none">
-              <div className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 shadow-sm">
+            <div className="flex flex-col sm:flex-row justify-center gap-3">
+              <div className="flex items-center justify-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 shadow-sm">
                 <span
                   className="material-symbols-outlined text-orange-500 text-2xl"
                   style={{ fontVariationSettings: "'FILL' 1" }}
@@ -90,25 +86,24 @@ export default function WhyUs() {
                 </span>
                 <span className="font-bold text-slate-800 text-sm sm:text-base">Authorized Unreal Engine Training</span>
               </div>
-              <div className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 shadow-sm">
+              <div className="flex items-center justify-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 shadow-sm">
                 <span
                   className="material-symbols-outlined text-orange-500 text-2xl"
                   style={{ fontVariationSettings: "'FILL' 1" }}
                 >
                   check_circle
                 </span>
-                <span className="font-bold text-slate-800 text-sm sm:text-base">100% Placement Assistance</span>
+                <span className="font-bold text-slate-800 text-sm sm:text-base">Placement Guidance</span>
               </div>
             </div>
           </motion.div>
 
-          {/* Right Bento Feature Grid */}
           <motion.div 
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
-            className="lg:w-2/3 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 w-full"
+            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 w-full"
           >
             {features.map((f, idx) => {
               const glowColor = idx === 0 ? "orange" : idx === 1 ? "purple" : idx === 2 ? "blue" : "green";

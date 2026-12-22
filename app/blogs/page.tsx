@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/portal/Navbar";
 import Footer from "@/components/portal/Footer";
-import { getBlogsPaginated, BlogData, getTotalBlogsCount } from "@/lib/blogs";
+import { getBlogsPaginated, BlogData, getTotalBlogsCount, getBlogCardDescription } from "@/lib/blogs";
 import { BlogMediaImage } from "@/components/portal/BlogContentRenderer";
 import { motion, AnimatePresence } from "framer-motion";
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
@@ -46,7 +46,7 @@ const BlogCard = ({ blog, index }: { blog: BlogData, index: number }) => {
         </h2>
         
         <p className="text-slate-300 text-sm md:text-base line-clamp-2 opacity-80 font-medium">
-          {blog.meta?.description || ''}
+          {getBlogCardDescription(blog, 140)}
         </p>
 
         <div className="pt-2">
@@ -148,7 +148,7 @@ export default function BlogsPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-40">
               <div className="w-20 h-20 border-[6px] border-orange-500 border-t-transparent rounded-full animate-spin mb-8 shadow-[0_0_50px_rgba(249,115,22,0.3)]"></div>
-              <p className="text-slate-500 font-black uppercase tracking-[0.2em] text-sm">Synchronizing Intelligence...</p>
+              <p className="text-slate-500 font-black uppercase tracking-[0.2em] text-sm">Loading posts</p>
             </div>
           ) : (
             <>

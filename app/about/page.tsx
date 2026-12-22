@@ -11,7 +11,7 @@ const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false 
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-surface-bright selection:bg-primary/20 cursor-none relative overflow-hidden">
+    <main className="min-h-screen bg-surface-bright selection:bg-primary/20 relative overflow-hidden">
       {/* Background Decorative Elements */}
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-orange-200/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-200/20 rounded-full blur-[120px] translate-y-1/2 -translate-x-1/2 pointer-events-none" />
@@ -28,9 +28,9 @@ export default function AboutPage() {
             transition={{ duration: 0.6 }}
             className="text-center mb-16 md:mb-24 space-y-6"
           >
-            <span className="text-orange-600 font-black text-xs uppercase tracking-[0.4em] block mb-4">Creative Excellence</span>
+            <span className="text-orange-600 font-black text-xs uppercase tracking-[0.4em] block mb-4">About</span>
             <h1 className="font-headline text-5xl md:text-8xl font-black text-slate-900 tracking-tighter leading-none">
-              ABOUT <br className="hidden md:block" /> 
+              About <br className="hidden md:block" /> 
               <span className="text-orange-500">ZICA ZIMA PCMC</span>
             </h1>
             
@@ -68,7 +68,7 @@ export default function AboutPage() {
                   <div className="w-32 mb-8">
                     <Image src="/image/zica_logo.png" alt="ZICA" width={150} height={60} className="w-full h-auto" />
                   </div>
-                  <h2 className="text-3xl font-black text-slate-900 font-headline leading-tight mb-4">The Pioneer in Animation</h2>
+                  <h2 className="text-3xl font-black text-slate-900 font-headline leading-tight mb-4">Animation training at ZICA</h2>
                   <p className="text-slate-600 text-lg leading-relaxed">
                     Zee Institute of Creative Art (ZICA) is a part of Zee Learn, backed by the Zee & Essel Group. The past two decades have seen the institute nurture some of the brightest talents in the world of animation.
                   </p>
@@ -138,9 +138,11 @@ export default function AboutPage() {
                     { name: 'ZEE Media', src: '/image/affilations/ZEE_Media.png' },
                     { name: 'Savitribai Phule Pune University', src: '/image/affilations/Savitribai_Phule_Pune_University_Logo.png' },
                     { name: 'Medhavi Skills University', src: '/image/affilations/Medhavi.png' },
+                    { name: 'Dr. P. A. Inamdar University', src: '/image/affilations/PA_Inamdar_University.png' },
                     { name: 'Gedu Global Education', src: '/image/affilations/Gedu_Logo_Extended_RGB.svg' },
                     { name: 'MKCL', src: '/image/affilations/mkcl.svg' },
                     { name: 'Skill India', src: '/image/affilations/skill_india.svg' },
+                    { name: 'Wadhwani Foundation', src: '/image/affilations/wadhwani.svg' },
                   ].map((item) => (
                     <div
                       key={item.name}
@@ -175,6 +177,59 @@ export default function AboutPage() {
               </div>
             </motion.div>
           </div>
+
+          {/* The Crew */}
+          <section id="team" className="mt-20 md:mt-28 scroll-mt-28">
+            <div className="text-center mb-10 md:mb-14 space-y-3">
+              <span className="text-orange-600 font-black text-xs uppercase tracking-[0.4em] block">About</span>
+              <h2 className="font-headline text-3xl md:text-5xl font-black text-slate-900 tracking-tight">
+                Our <span className="text-orange-500">Faculty</span>
+              </h2>
+              <p className="text-slate-500 font-medium max-w-2xl mx-auto">
+                The creative minds guiding students through animation, VFX, media, and design.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+              {[
+                {
+                  name: 'Aamol Paritkar',
+                  role: 'Center Director',
+                  note: 'Leadership and vision for ZICA ZIMA PCMC.',
+                  href: '/director',
+                },
+              ].map((member) => (
+                <div
+                  key={`${member.name}-${member.role}`}
+                  className="rounded-[2rem] bg-white border border-slate-100 shadow-sm p-6 md:p-8 space-y-4 hover:shadow-md hover:border-orange-100 transition-all"
+                >
+                  <div className="w-16 h-16 rounded-2xl kinetic-gradient text-white flex items-center justify-center font-black text-xl">
+                    {member.name
+                      .split(' ')
+                      .map((part) => part[0])
+                      .join('')
+                      .slice(0, 2)}
+                  </div>
+                  <div>
+                    <h3 className="font-headline text-xl font-black text-slate-900">{member.name}</h3>
+                    <p className="text-orange-600 text-xs font-black uppercase tracking-widest mt-1">
+                      {member.role}
+                    </p>
+                  </div>
+                  <p className="text-slate-500 text-sm font-medium leading-relaxed">{member.note}</p>
+                  {member.href ? (
+                    <a
+                      href={member.href}
+                      className="inline-flex items-center gap-1 text-sm font-bold text-orange-600 hover:gap-2 transition-all"
+                    >
+                      Meet the Director
+                      <span className="material-symbols-outlined text-base">arrow_forward</span>
+                    </a>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
       </div>
 

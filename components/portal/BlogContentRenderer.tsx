@@ -62,16 +62,52 @@ export function BlogMediaImage({
   return null;
 }
 
-/** Parse markdown heading — check ### before ## before # so hashes are not left in the title. */
-function parseMarkdownHeading(line: string): { level: 1 | 2 | 3; label: string } | null {
+/** Parse markdown heading — check longer hash runs first so hashes are not left in the title. */
+function parseMarkdownHeading(line: string): { level: 1 | 2 | 3 | 4 | 5 | 6; label: string } | null {
   const clean = (raw: string) => raw.replace(/\s*#+\s*$/g, '').trim();
-  const h3 = line.match(/^###\s+(.+)$/);
-  if (h3) return { level: 3, label: clean(h3[1]) };
-  const h2 = line.match(/^##\s+(.+)$/);
-  if (h2) return { level: 2, label: clean(h2[1]) };
-  const h1 = line.match(/^#\s+(.+)$/);
-  if (h1) return { level: 1, label: clean(h1[1]) };
-  return null;
+  const match = line.match(/^(#{1,6})\s+(.+)$/);
+  if (!match) return null;
+  return { level: match[1].length as 1 | 2 | 3 | 4 | 5 | 6, label: clean(match[2]) };
+}
+
+function headingPlainText(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function looksLikeParagraphHeading(text: string): boolean {
+  return text.length > 80 || (text.length > 40 && /\.$/.test(text));
+}
+
+/** Clean CRM HTML: leaked markdown hashes, over-deep headings, and paragraph-length heading tags. */
+function normalizeBlogHtml(html: string): string {
+  let out = html.replace(
+    /<(h[1-6]|p)([^>]*)>\s*(?:<br\s*\/?>\s*)*(#{1,6})\s+([\s\S]*?)<\/\1>/gi,
+    (_match, _tag, _attrs, hashes: string, label: string) => {
+      const level = Math.min(hashes.length, 3);
+      const tag = level <= 2 ? 'h2' : 'h3';
+      return `<${tag}>${headingPlainText(label)}</${tag}>`;
+    }
+  );
+
+  out = out.replace(/<h([56])([^>]*)>([\s\S]*?)<\/h\1>/gi, (_match, _level, _attrs, inner: string) => {
+    const text = headingPlainText(inner);
+    if (!text) return '';
+    if (looksLikeParagraphHeading(text)) return `<p>${inner}</p>`;
+    return `<h3>${inner}</h3>`;
+  });
+
+  out = out.replace(/<h3([^>]*)>([\s\S]*?)<\/h3>/gi, (match, _attrs, inner: string) => {
+    const text = headingPlainText(inner);
+    if (looksLikeParagraphHeading(text)) return `<p>${inner}</p>`;
+    return match;
+  });
+
+  return out.replace(/<h1(\s[^>]*)?>/gi, '<h2$1>').replace(/<\/h1>/gi, '</h2>');
 }
 
 function looksLikeHtml(text: string): boolean {
@@ -131,7 +167,7 @@ function FormattedBody({ text, className }: { text: string; className?: string }
     return (
       <div
         className={`blog-html-body ${className || ''}`}
-        dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(text) }}
+        dangerouslySetInnerHTML={{ __html: normalizeBlogHtml(sanitizeBlogHtml(text)) }}
       />
     );
   }
@@ -188,13 +224,7 @@ function FormattedBody({ text, className }: { text: string; className?: string }
     if (heading) {
       flushParagraph();
       flushList();
-      if (heading.level === 1) {
-        blocks.push(
-          <h2 key={`h-${blocks.length}`} className="mb-4 mt-10 text-3xl font-bold text-slate-900">
-            {formatInline(heading.label)}
-          </h2>
-        );
-      } else if (heading.level === 2) {
+      if (heading.level <= 2) {
         blocks.push(
           <h2 key={`h-${blocks.length}`} className="mb-4 mt-8 text-2xl font-bold text-slate-900">
             {formatInline(heading.label)}
@@ -263,6 +293,10 @@ export default function BlogContentRenderer({ sections }: Props) {
       {sections.map((section, index) => {
         switch (section.type) {
           case 'heading': {
+            const headingText = (section.content || '').trim();
+            if (!headingText || /^(blog|heading|title|para title)$/i.test(headingText)) {
+              return null;
+            }
             const Tag = section.level === 3 ? 'h3' : 'h2';
             return (
               <Tag

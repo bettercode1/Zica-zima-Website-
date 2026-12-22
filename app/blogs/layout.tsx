@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Blogs',
-    template: '%s | Blogs | ZICA ZIMA PCMC',
+    default: 'Blog',
+    template: '%s | Blog | ZICA ZIMA PCMC',
   },
-  description: 'Stories and insights from ZICA ZIMA PCMC.',
+  description: 'Articles on animation, VFX, design, and filmmaking from ZICA ZIMA PCMC.',
 };
 
 export default function BlogsLayout({ children }: { children: React.ReactNode }) {

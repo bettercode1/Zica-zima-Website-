@@ -41,7 +41,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: blog.meta.title || 'Blog',
     description: blog.meta.description,
-    keywords: blog.meta.keywords,
   };
 }
 

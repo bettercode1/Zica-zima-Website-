@@ -1,34 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { trackEnquirySubmit } from '@/components/analytics/GoogleAnalytics';
 import { SocialIcon } from 'react-social-icons';
 import { CAMPUS_ADDRESS_LINES, CAMPUS_MAPS_URL } from '@/lib/campus';
+import {
+  getEnquiryCourseGroups,
+  resolveEnquiryCourse,
+  type EnquiryBrand,
+  type EnquiryCourseGroups,
+} from '@/lib/courses';
+import { getMergedCourses } from '@/lib/websiteCms';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 type VerifyDetail = { firebaseSaved: boolean; emailSent: boolean; docId?: string } | null;
-
-const COURSE_CATEGORIES = {
-  ZICA: [
-    'B.Voc Degree in 3D Animation & VFX', '2D Animation', 'Visual Effects (VFX)', 'Graphic Design',
-    'UI/UX', 'Web Design', 'Digital Marketing', 'Game Art & Design', 'Architectural Design & Animation',
-    'Visual Promotion & AD Design', 'Photography', 'Blender', 'Houdini'
-  ],
-  ZIMA: [
-    'Film Making', 'Screen Writing', 'Direction', 'Cinematography', 'Vertical Cinematography',
-    'Film & TV Editing', 'Film & TV Production', 'Sound Recording', 'Sound Engineering',
-    'Audio Production', 'Music Production', 'Film Acting', 'Fashion Modelling Personal Grooming', 'Dancing'
-  ],
-  MODULAR: [
-    'ILLUSTRATOR', 'PHOTOSHOP', 'AFTER EFFECTS', 'PREMIER PRO', 'COREL DRAW', 'ZBRUSH', 'NOTION',
-    'FIGMA', 'MAYA', 'UNREAL ENGINE', 'BLENDER'
-  ],
-  DEGREE: [
-    'B.Voc in Graphics & Multimedia',
-    'B.Voc in Animation',
-    'B.Voc in Animation & Visual Effects',
-  ],
-};
 
 function ThankYouModal({ onClose }: { onClose: () => void }) {
   return (
@@ -79,7 +65,8 @@ function ThankYouModal({ onClose }: { onClose: () => void }) {
 }
 
 export default function ContactForm() {
-  const [selectedBrand, setSelectedBrand] = useState<keyof typeof COURSE_CATEGORIES | ''>('');
+  const [courseGroups, setCourseGroups] = useState<EnquiryCourseGroups>(() => getEnquiryCourseGroups());
+  const [selectedBrand, setSelectedBrand] = useState<EnquiryBrand | ''>('');
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -91,6 +78,49 @@ export default function ContactForm() {
   const [status, setStatus] = useState<Status>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [verifyDetail, setVerifyDetail] = useState<VerifyDetail>(null);
+  const urlCourseApplied = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMergedCourses()
+      .then(({ zica, zima }) => {
+        if (!cancelled) setCourseGroups(getEnquiryCourseGroups(zica, zima));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (urlCourseApplied.current) return;
+    const courseParam = new URLSearchParams(window.location.search).get('course');
+    if (!courseParam) return;
+
+    const match = resolveEnquiryCourse(courseParam, courseGroups);
+    const interestMessage = `I am interested in ${courseParam}`;
+    if (match) {
+      urlCourseApplied.current = true;
+      setSelectedBrand(match.brand);
+      setForm((prev) => ({
+        ...prev,
+        course: match.course,
+        message:
+          !prev.message || prev.message.startsWith('I am interested in ')
+            ? interestMessage
+            : prev.message,
+      }));
+      return;
+    }
+
+    setForm((prev) => ({
+      ...prev,
+      message:
+        !prev.message || prev.message.startsWith('I am interested in ')
+          ? interestMessage
+          : prev.message,
+    }));
+  }, [courseGroups]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -105,11 +135,17 @@ export default function ContactForm() {
       const res = await fetch('/api/admissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          category: selectedBrand,
+          source: 'website-contact-form',
+          pageUrl: window.location.href,
+        }),
       });
 
       if (res.ok) {
         const data = await res.json();
+        trackEnquirySubmit({ course: form.course, source: 'website-contact-form' });
         setStatus('success');
         setVerifyDetail({
           firebaseSaved: data.firebaseSaved ?? false,
@@ -276,7 +312,7 @@ export default function ContactForm() {
                     <select
                       value={selectedBrand}
                       onChange={(e) => {
-                        setSelectedBrand(e.target.value as keyof typeof COURSE_CATEGORIES);
+                        setSelectedBrand(e.target.value as EnquiryBrand);
                         setForm(prev => ({ ...prev, course: '' }));
                       }}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-5 py-5 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all outline-none text-slate-900 font-bold appearance-none cursor-pointer shadow-sm"
@@ -288,9 +324,9 @@ export default function ContactForm() {
                       <option value="MODULAR">Modular Courses</option>
                       <option value="DEGREE">Degree Courses</option>
                     </select>
-                    <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-primary transition-colors">
-                      keyboard_arrow_down
-                    </span>
+                    <svg className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+                    </svg>
                   </div>
                 </div>
 
@@ -308,13 +344,13 @@ export default function ContactForm() {
                       disabled={!selectedBrand}
                     >
                       <option value="" disabled hidden>Choose your course</option>
-                      {selectedBrand && COURSE_CATEGORIES[selectedBrand].map(course => (
+                      {selectedBrand && courseGroups[selectedBrand].map(course => (
                         <option key={course} value={course}>{course}</option>
                       ))}
                     </select>
-                    <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-primary transition-colors">
-                      keyboard_arrow_down
-                    </span>
+                    <svg className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+                    </svg>
                   </div>
                 </div>
               </div>

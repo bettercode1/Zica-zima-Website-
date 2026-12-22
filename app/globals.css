@@ -122,10 +122,13 @@
     word-wrap: normal;
     direction: ltr;
     -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'liga';
+    -webkit-font-feature-settings: 'liga';
 }
 
 
 :root {
+    --offers-strip-height: 0px;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -329,18 +332,51 @@
     }
 
   @media (any-hover: hover) and (any-pointer: fine) {
-    body,
-    button,
-    a,
-    [role="button"] {
-      /* Keep the standard OS mouse cursor visible on desktop */
-      cursor: auto !important;
+    body {
+      cursor: auto;
     }
-    
-    input,
-    textarea,
-    select {
-      cursor: text !important;
+
+    a,
+    button:not(:disabled),
+    [role="button"],
+    select,
+    summary,
+    label[for],
+    input[type="submit"],
+    input[type="button"],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled,
+    textarea:disabled {
+      cursor: not-allowed;
+    }
+
+    input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
+    textarea {
+      cursor: text;
     }
   }
+}
+
+.course-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.course-sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.course-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.course-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
 }

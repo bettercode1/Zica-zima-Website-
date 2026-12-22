@@ -11,7 +11,7 @@ const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false 
 
 export default function DirectorPage() {
   return (
-    <main className="min-h-screen bg-surface-bright selection:bg-primary/20 cursor-none relative overflow-hidden">
+    <main className="min-h-screen bg-surface-bright selection:bg-primary/20 relative overflow-hidden">
       {/* Background Decorative Elements */}
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-orange-200/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-rose-200/20 rounded-full blur-[120px] translate-y-1/2 -translate-x-1/2 pointer-events-none" />
@@ -148,7 +148,7 @@ export default function DirectorPage() {
                 <h4 className="text-4xl font-black text-slate-900 font-headline">AAMOL PARITKAR</h4>
                 <div className="mt-2 space-y-1">
                   <p className="text-slate-500 font-bold text-sm uppercase tracking-widest">Founder & Director - Bettercode Technologies Pvt Ltd</p>
-                  <p className="text-slate-500 font-bold text-sm uppercase tracking-widest">Business Partner - ZICA ZIMA PCMC</p>
+                  <p className="text-slate-500 font-bold text-sm uppercase tracking-widest">Director - ZICA ZIMA PCMC</p>
                 </div>
               </div>
             </motion.div>

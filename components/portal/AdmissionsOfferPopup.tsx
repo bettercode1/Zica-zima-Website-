@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { OPEN_CHATBOT_EVENT } from '@/components/portal/ChatbotEnquiry';
 
 const STORAGE_KEY = 'zicazimapcmc:offer-popup:dismissed-v2';
 
@@ -10,7 +11,8 @@ type Slide = {
   id: string;
   src: string;
   alt: string;
-  href: string;
+  href?: string;
+  openChatbot?: boolean;
   containerClass: string;
   imageWrapperClass: string;
   sizes: string;
@@ -23,7 +25,7 @@ const SLIDES: Slide[] = [
     src: '/image/offers/admissions-offer-2026.webp',
     alt:
       'ZICA ZIMA PCMC — Admissions Open: All Degree & 1 Year Above Courses. Exclusive Offer: Free Pen Tab + Adobe License for 1 Year.',
-    href: '/#admissions',
+    openChatbot: true,
     containerClass: 'max-w-[92vw] sm:max-w-md md:max-w-lg lg:max-w-xl',
     imageWrapperClass:
       'relative w-[88vw] sm:w-[420px] md:w-[480px] lg:w-[540px] aspect-[820/1024]',
@@ -125,16 +127,7 @@ export default function AdmissionsOfferPopup() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
-  const handleClose = useCallback(() => {
-    if (!isLastSlide) {
-      setVisible(false);
-      window.setTimeout(() => {
-        setActiveIndex((index) => index + 1);
-        requestAnimationFrame(() => setVisible(true));
-      }, 180);
-      return;
-    }
-
+  const dismissFully = useCallback(() => {
     setVisible(false);
     window.setTimeout(() => {
       setIsOpen(false);
@@ -146,7 +139,20 @@ export default function AdmissionsOfferPopup() {
     } catch {
       // ignore
     }
-  }, [activeIndex, isLastSlide]);
+  }, []);
+
+  const handleClose = useCallback(() => {
+    if (!isLastSlide) {
+      setVisible(false);
+      window.setTimeout(() => {
+        setActiveIndex((index) => index + 1);
+        requestAnimationFrame(() => setVisible(true));
+      }, 180);
+      return;
+    }
+
+    dismissFully();
+  }, [isLastSlide, dismissFully]);
 
   if (!isOpen || !activeSlide) return null;
 
@@ -188,25 +194,52 @@ export default function AdmissionsOfferPopup() {
           </svg>
         </button>
 
-        <Link
-          href={activeSlide.href}
-          onClick={handleClose}
-          aria-label={activeSlide.ariaLabel}
-          className="block overflow-hidden rounded-2xl sm:rounded-3xl shadow-[0_30px_80px_-15px_rgba(0,0,0,0.6)] ring-1 ring-white/10 bg-white"
-        >
-          <div className={activeSlide.imageWrapperClass}>
-            <Image
-              src={activeSlide.src}
-              alt={activeSlide.alt}
-              fill
-              sizes={activeSlide.sizes}
-              unoptimized
-              fetchPriority="low"
-              loading={activeIndex === 0 ? 'eager' : 'lazy'}
-              className="object-contain"
-            />
-          </div>
-        </Link>
+        {activeSlide.openChatbot ? (
+          <button
+            type="button"
+            onClick={() => {
+              dismissFully();
+              window.setTimeout(() => {
+                window.dispatchEvent(new Event(OPEN_CHATBOT_EVENT));
+              }, 200);
+            }}
+            aria-label={activeSlide.ariaLabel}
+            className="block overflow-hidden rounded-2xl sm:rounded-3xl shadow-[0_30px_80px_-15px_rgba(0,0,0,0.6)] ring-1 ring-white/10 bg-white cursor-pointer text-left"
+          >
+            <div className={activeSlide.imageWrapperClass}>
+              <Image
+                src={activeSlide.src}
+                alt={activeSlide.alt}
+                fill
+                sizes={activeSlide.sizes}
+                unoptimized
+                fetchPriority="low"
+                loading={activeIndex === 0 ? 'eager' : 'lazy'}
+                className="object-contain"
+              />
+            </div>
+          </button>
+        ) : (
+          <Link
+            href={activeSlide.href || '/'}
+            onClick={handleClose}
+            aria-label={activeSlide.ariaLabel}
+            className="block overflow-hidden rounded-2xl sm:rounded-3xl shadow-[0_30px_80px_-15px_rgba(0,0,0,0.6)] ring-1 ring-white/10 bg-white"
+          >
+            <div className={activeSlide.imageWrapperClass}>
+              <Image
+                src={activeSlide.src}
+                alt={activeSlide.alt}
+                fill
+                sizes={activeSlide.sizes}
+                unoptimized
+                fetchPriority="low"
+                loading={activeIndex === 0 ? 'eager' : 'lazy'}
+                className="object-contain"
+              />
+            </div>
+          </Link>
+        )}
 
         {SLIDES.length > 1 && (
           <div className="absolute -bottom-7 left-1/2 -translate-x-1/2 flex items-center gap-1.5">

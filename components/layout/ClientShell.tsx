@@ -6,8 +6,12 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { MaterialSymbolsFont } from '@/components/ui/MaterialSymbolsFont';
 
 const SmoothScroll = dynamic(() => import('@/components/ui/SmoothScroll'));
-const AdmissionsOfferPopupLoader = dynamic(
-  () => import('@/components/portal/AdmissionsOfferPopupLoader'),
+const OffersRoamingStrip = dynamic(
+  () => import('@/components/portal/OffersRoamingStrip'),
+  { ssr: false }
+);
+const ChatbotEnquiry = dynamic(
+  () => import('@/components/portal/ChatbotEnquiry'),
   { ssr: false }
 );
 
@@ -20,10 +24,11 @@ export function ClientShell({ children }: ClientShellProps) {
     <>
       <MaterialSymbolsFont />
       <ThemeProvider>
+        <OffersRoamingStrip />
         <SmoothScroll>
           {children}
         </SmoothScroll>
-        <AdmissionsOfferPopupLoader />
+        <ChatbotEnquiry />
       </ThemeProvider>
     </>
   );

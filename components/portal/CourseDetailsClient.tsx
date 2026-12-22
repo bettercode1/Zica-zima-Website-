@@ -8,6 +8,8 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import Navbar from "@/components/portal/Navbar";
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
 import { Course, getCourseTabName } from '@/lib/courses';
+import { getCourseBrochureFileName, getCourseBrochureHref } from '@/lib/brochures';
+import { trackWhatsAppClick } from '@/components/analytics/GoogleAnalytics';
 import LazyImage from '@/components/ui/LazyImage';
 
 const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false });
@@ -23,7 +25,7 @@ export default function CourseDetailsClient({ course }: { course: Course }) {
   const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.1]);
 
   return (
-    <main ref={containerRef} className="min-h-screen bg-[#050505] text-white selection:bg-primary/20 cursor-none relative">
+    <main ref={containerRef} className="min-h-screen bg-[#050505] text-white selection:bg-primary/20 relative">
       <Navbar />
 
       {/* Announcement Ticker (Sticky) */}
@@ -122,7 +124,8 @@ export default function CourseDetailsClient({ course }: { course: Course }) {
                       return (
                         <>
                           <span className="text-white text-base md:text-lg lg:text-xl opacity-80 tracking-[0.3em] mb-2 block font-sans font-bold">
-                            {prefix} <span className="opacity-40">IN</span>
+                            {prefix}{' '}
+                            <span className="opacity-40">IN</span>
                           </span>
                           <span className="text-[#f1711c] text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-7xl 2xl:text-8xl break-words leading-tight">
                             {courseName}
@@ -159,13 +162,28 @@ export default function CourseDetailsClient({ course }: { course: Course }) {
                 <div className="relative z-10 space-y-6">
                   <h3 className="text-xl md:text-2xl font-black font-headline">Ready to <span className="text-[#f1711c]">Start?</span></h3>
                   <div className="flex flex-col sm:flex-row gap-4">
-                    <Link href="#admissions" className="px-6 md:px-8 py-3.5 md:py-4 bg-white text-black rounded-xl md:rounded-2xl font-black uppercase tracking-widest hover:text-[#f1711c] transition-all text-xs md:text-sm text-center flex-1">
+                    <Link href={`/?course=${encodeURIComponent(course.name)}#admissions`} className="px-6 md:px-8 py-3.5 md:py-4 bg-white text-black rounded-xl md:rounded-2xl font-black uppercase tracking-widest hover:text-[#f1711c] transition-all text-xs md:text-sm text-center flex-1">
                       Enquire Now
                     </Link>
-                    <Link href="#brochure" className="px-6 md:px-8 py-3.5 md:py-4 bg-white/10 text-white rounded-xl md:rounded-2xl font-black uppercase tracking-widest border border-white/10 hover:bg-white/20 transition-all text-xs md:text-sm text-center flex-1">
-                      Brochure
-                    </Link>
+                    {getCourseBrochureHref(course.id) ? (
+                      <a
+                        href={getCourseBrochureHref(course.id) ?? undefined}
+                        download={getCourseBrochureFileName(course.id, course.name)}
+                        className="px-6 md:px-8 py-3.5 md:py-4 bg-white/10 text-white rounded-xl md:rounded-2xl font-black uppercase tracking-widest border border-white/10 hover:bg-white/20 transition-all text-xs md:text-sm text-center flex-1"
+                      >
+                        Brochure
+                      </a>
+                    ) : null}
                   </div>
+                  <a
+                    href={`https://wa.me/919028757041?text=${encodeURIComponent(`I'd like details of ${course.name} at ZICA ZIMA PCMC`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick({ course: course.name, source: 'course-details' })}
+                    className="inline-flex w-full items-center justify-center gap-2 px-6 py-3 rounded-xl md:rounded-2xl bg-[#25D366]/15 border border-[#25D366]/40 text-[#86efac] font-black uppercase tracking-widest text-xs hover:bg-[#25D366]/25 transition-all"
+                  >
+                    WhatsApp for Fees &amp; Batch Dates
+                  </a>
                 </div>
               </motion.div>
             </motion.div>

@@ -8,8 +8,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'next/navigation';
 import Navbar from "@/components/portal/Navbar";
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
-import { zicaCourses, zimaCourses, Course } from '@/lib/courses';
+import { zicaCourses as LOCAL_ZICA, zimaCourses as LOCAL_ZIMA, Course } from '@/lib/courses';
+import { getMergedCourses } from '@/lib/websiteCms';
 import LazyImage from '@/components/ui/LazyImage';
+import { OPEN_CHATBOT_EVENT } from '@/components/portal/ChatbotEnquiry';
+import { getCourseBrochureFileName, getCourseBrochureHref } from '@/lib/brochures';
 
 const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false });
 
@@ -144,7 +147,20 @@ function CoursesContent() {
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [allCourses, setAllCourses] = useState<Course[]>([...LOCAL_ZICA, ...LOCAL_ZIMA]);
   const itemsPerPage = 16;
+
+  useEffect(() => {
+    let cancelled = false;
+    getMergedCourses()
+      .then(({ zica, zima }) => {
+        if (!cancelled) setAllCourses([...zica, ...zima]);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (brandFilter === 'zica') setActiveBrand('zica');
@@ -158,7 +174,7 @@ function CoursesContent() {
     setCurrentPage(1);
   }, [searchQuery, activeBrand]);
 
-  const filteredCourses = [...zicaCourses, ...zimaCourses].filter(course => {
+  const filteredCourses = allCourses.filter(course => {
     const matchesBrand = activeBrand === 'all' || course.category === activeBrand;
     const matchesSearch = course.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                          course.description.toLowerCase().includes(searchQuery.toLowerCase());
@@ -223,7 +239,22 @@ function CoursesContent() {
         {/* Courses Grid */}
         {paginatedCourses.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+              <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-3 lg:sticky lg:top-28">
+                {(['all', 'zica', 'zima'] as const).map((brand) => (
+                  <button
+                    key={brand}
+                    type="button"
+                    onClick={() => setActiveBrand(brand)}
+                    className={`mb-1 w-full rounded-2xl px-4 py-3 text-left text-sm font-bold uppercase tracking-wider ${
+                      activeBrand === brand ? 'bg-[#f1711c] text-white' : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {brand === 'all' ? 'All courses' : `${brand} courses`}
+                  </button>
+                ))}
+              </aside>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               <AnimatePresence mode="popLayout">
                 {paginatedCourses.map((course, idx) => (
                   <motion.div
@@ -235,7 +266,6 @@ function CoursesContent() {
                     transition={{ duration: 0.4 }}
                     className="h-full"
                   >
-                    <Link href={`/courses/${course.id}`} className="block h-full">
                       <div className="group bg-white rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 transition-all flex flex-col h-full relative overflow-hidden">
                         {/* Course Image Header */}
                         <CourseCardVisual course={course} priority={idx < 4} />
@@ -260,18 +290,36 @@ function CoursesContent() {
                             {course.description}
                           </p>
 
-                          <div className="mt-auto">
-                            <div className={`inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-br ${course.color} text-white font-bold text-[10px] uppercase tracking-widest shadow-lg transition-all duration-300 active:scale-95`}>
-                              View Curriculum
-                              <span className="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                            </div>
+                          <div className="mt-auto flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => window.dispatchEvent(new CustomEvent(OPEN_CHATBOT_EVENT, { detail: { course: course.name } }))}
+                              className="kinetic-gradient rounded-full px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white"
+                            >
+                              Enquire Now
+                            </button>
+                            <Link
+                              href={`/courses/${course.id}/`}
+                              className="rounded-full border border-slate-200 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-900 hover:border-orange-500 hover:text-orange-600"
+                            >
+                              Know more
+                            </Link>
+                            {getCourseBrochureHref(course.id) ? (
+                              <a
+                                href={getCourseBrochureHref(course.id) ?? undefined}
+                                download={getCourseBrochureFileName(course.id, course.name)}
+                                className="rounded-full border border-slate-200 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-900 hover:border-orange-500 hover:text-orange-600"
+                              >
+                                Brochure
+                              </a>
+                            ) : null}
                           </div>
                         </div>
                       </div>
-                    </Link>
                   </motion.div>
                 ))}
               </AnimatePresence>
+            </div>
             </div>
 
             {/* Pagination Controls */}
@@ -330,14 +378,14 @@ function CoursesContent() {
 
 export default function CoursesPage() {
   return (
-    <main className="min-h-screen bg-[#fafafa] selection:bg-primary/20 cursor-none relative overflow-hidden">
+    <main className="min-h-screen bg-[#fafafa] selection:bg-primary/20 relative overflow-hidden">
       {/* Background Decorative Elements */}
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-orange-100/30 rounded-full blur-[150px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[800px] h-[800px] bg-blue-100/30 rounded-full blur-[150px] translate-y-1/2 -translate-x-1/2 pointer-events-none" />
       
       <Navbar />
       
-      <Suspense fallback={<div className="h-screen flex items-center justify-center font-headline font-black text-3xl">LOADING...</div>}>
+      <Suspense fallback={<div className="h-screen flex items-center justify-center font-headline font-black text-xl text-slate-500">Loading courses</div>}>
         <CoursesContent />
       </Suspense>
 

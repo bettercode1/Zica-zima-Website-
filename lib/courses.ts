@@ -116,7 +116,7 @@ export const zicaCourses: Course[] = [
   },
   {
     id: "zica-2",
-    name: "PCDP in Animation Visual Effects (Only for Degree Prog) + Additional 1.25 L for MSU",
+    name: "PCDP in Animation Visual Effects (Degree Programme)",
     duration: "36 Months",
     description: "A degree-linked programme focusing on the core principles of animation and visual effects with academic certification.",
     category: 'zica',
@@ -2611,6 +2611,63 @@ export function getCourseById(id: string): Course | undefined {
   return [...zicaCourses, ...zimaCourses].find(course => course.id === id);
 }
 
+export const ENQUIRY_BRANDS = ['ZICA', 'ZIMA', 'MODULAR', 'DEGREE'] as const;
+export type EnquiryBrand = (typeof ENQUIRY_BRANDS)[number];
+
+export const DEGREE_ENQUIRY_COURSES = [
+  'B.Voc in Graphics & Multimedia',
+  'B.Voc in Animation',
+  'B.Voc in Animation & Visual Effects',
+] as const;
+
+export type EnquiryCourseGroups = Record<EnquiryBrand, string[]>;
+
+export function isModularCourseId(id: string): boolean {
+  const match = /^zica-(\d+)$/.exec(id);
+  if (!match) return false;
+  const courseNumber = Number(match[1]);
+  return courseNumber >= 30 && courseNumber <= 46;
+}
+
+export function getEnquiryCourseGroups(
+  zica: Course[] = zicaCourses,
+  zima: Course[] = zimaCourses
+): EnquiryCourseGroups {
+  return {
+    ZICA: zica.filter((course) => !isModularCourseId(course.id)).map((course) => course.name),
+    ZIMA: zima.map((course) => course.name),
+    MODULAR: zica.filter((course) => isModularCourseId(course.id)).map((course) => course.name),
+    DEGREE: [...DEGREE_ENQUIRY_COURSES],
+  };
+}
+
+export function resolveEnquiryCourse(
+  courseName: string,
+  groups: EnquiryCourseGroups = getEnquiryCourseGroups()
+): { brand: EnquiryBrand; course: string } | null {
+  const needle = courseName.trim().toLowerCase();
+  if (!needle) return null;
+
+  for (const brand of ENQUIRY_BRANDS) {
+    const exact = groups[brand].find((course) => course.toLowerCase() === needle);
+    if (exact) return { brand, course: exact };
+  }
+
+  let best: { brand: EnquiryBrand; course: string } | null = null;
+  for (const brand of ENQUIRY_BRANDS) {
+    for (const course of groups[brand]) {
+      const catalogName = course.toLowerCase();
+      if (needle.includes(catalogName) || catalogName.includes(needle)) {
+        if (!best || course.length > best.course.length) {
+          best = { brand, course };
+        }
+      }
+    }
+  }
+
+  return best;
+}
+
 const SMALL_WORDS = new Set(['a', 'an', 'and', 'the', 'in', 'of', 'for', 'to', 'on']);
 const ACRONYMS = new Set(['ui', 'ux', 'vfx', 'tv', 'cgi', 'ai', 'pcdp', 'pdp', '2d', '3d']);
 
@@ -2634,5 +2691,5 @@ export function getCourseTabName(course: Pick<Course, 'name' | 'curriculum'>): s
   const fullTitle = (course.curriculum?.title || course.name).toUpperCase();
   const splitIndex = fullTitle.indexOf(' IN ');
   const raw = splitIndex === -1 ? course.name : fullTitle.slice(splitIndex + 4);
-  return toTabCase(raw);
+  return toTabCase(raw).replace(/\s+/g, ' ').trim();
 }

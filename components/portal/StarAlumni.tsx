@@ -1,8 +1,10 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
+import { getCmsPlacements, mapPlacementToAlumniCard } from '@/lib/websiteCms';
 
 export type AlumniEntry = {
   name: string;
@@ -81,8 +83,6 @@ export const alumniData: AlumniEntry[] = [
   },
 ];
 
-// ── Shown on landing page (first 4) ──────────────────────────────────────────
-const landingAlumni = alumniData.slice(0, 4);
 
 const FloatingStar = ({ style }: { style: React.CSSProperties }) => (
   <motion.div
@@ -141,6 +141,7 @@ export function AlumniCard({ alumni, index, dark = true }: { alumni: AlumniEntry
               fill
               sizes="(max-width: 640px) 96px, 112px"
               className="object-cover object-top"
+              unoptimized={alumni.image.startsWith('http')}
             />
           </div>
         </div>
@@ -200,6 +201,7 @@ export function AlumniCard({ alumni, index, dark = true }: { alumni: AlumniEntry
             fill
             sizes="(max-width: 640px) 96px, 112px"
             className="object-cover object-top"
+            unoptimized={alumni.image.startsWith('http')}
           />
         </div>
       </div>
@@ -238,11 +240,28 @@ export function AlumniCard({ alumni, index, dark = true }: { alumni: AlumniEntry
 
 // ── Landing Page Section ──────────────────────────────────────────────────────
 export default function StarAlumni() {
+  const [landingAlumni, setLandingAlumni] = useState<AlumniEntry[]>(alumniData.slice(0, 4));
+
+  useEffect(() => {
+    let cancelled = false;
+    getCmsPlacements()
+      .then((rows) => {
+        if (cancelled || rows.length === 0) return;
+        const featured = rows.filter((r) => r.featured);
+        const source = featured.length > 0 ? featured : rows;
+        setLandingAlumni(source.slice(0, 4).map(mapPlacementToAlumniCard));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <section
       className="relative py-16 sm:py-20 md:py-28 overflow-hidden"
       style={{ background: 'linear-gradient(135deg, #0d0d1a 0%, #1a0a2e 35%, #0f1a2e 65%, #0d0d1a 100%)' }}
-      aria-label="The Legends section"
+      aria-label="Alumni section"
     >
       {/* Diagonal grid overlay */}
       <div
@@ -303,9 +322,9 @@ export default function StarAlumni() {
             transition={{ delay: 0.1 }}
             className="font-headline text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight"
           >
-            The{' '}
+            Star{' '}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-400 via-orange-500 to-yellow-400 italic pr-2">
-              Legends
+              Alumni
             </span>
           </motion.h2>
 
@@ -342,7 +361,7 @@ export default function StarAlumni() {
             className="inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-4 font-bold rounded-full text-white text-sm sm:text-base hover:scale-105 transition-transform shadow-xl"
             style={{ background: 'linear-gradient(135deg, #f1711c, #facc15 60%, #f97316)' }}
           >
-            View All The Legends
+            View All Alumni
             <span className="material-symbols-outlined">arrow_forward</span>
           </Link>
         </motion.div>

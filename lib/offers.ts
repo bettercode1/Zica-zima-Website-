@@ -45,7 +45,11 @@ export async function getActiveOffers(): Promise<Offer[]> {
   }
 }
 
-// NEW Fetcher for the specialized promotional offers collection
+/**
+ * CRM admin writes to Firestore collection `promotional_offers`.
+ * Expected fields: text, active, priority, createdAt, optional startDate/endDate.
+ * This website only reads active offers for the roaming strip.
+ */
 export async function getPromotionalOffers(): Promise<PromotionalOffer[]> {
   try {
     const offersRef = collection(db, "promotional_offers");

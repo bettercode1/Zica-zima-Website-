@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Director',
-  description: 'Meet the director of ZICA ZIMA PCMC.',
+  title: 'Director of ZICA ZIMA PCMC',
+  description: 'Meet the centre director of ZICA ZIMA PCMC in Pimpri Chinchwad.',
 };
 
 export default function DirectorLayout({ children }: { children: React.ReactNode }) {

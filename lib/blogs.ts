@@ -445,6 +445,156 @@ function normalizeImageSrc(src?: string): string {
   return src;
 }
 
+const PLACEHOLDER_TITLES = new Set(['title', 'heading', 'untitled', 'test', 'blog post']);
+const GENERIC_SECTION_TITLES = new Set(['blog', 'heading', 'title', 'para title']);
+const LOCAL_COVER_BY_SLUG: Record<string, string> = {
+  'digital-marketing': '/image/Blogs/Digital Markiting.png',
+};
+
+function stripHtml(value: string): string {
+  return value
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function firstHeadingFromSections(sections: BlogSection[]): string {
+  for (const section of sections) {
+    const sectionTitle = (section.title || '').trim();
+    if (sectionTitle && !GENERIC_SECTION_TITLES.has(sectionTitle.toLowerCase())) {
+      return sectionTitle;
+    }
+
+    const content = section.content || '';
+    const htmlHeading = content.match(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/i);
+    if (htmlHeading) {
+      const headingText = stripHtml(htmlHeading[1]);
+      if (headingText) return headingText;
+    }
+
+    const markdownHeading = content.match(/^#{1,6}\s+(.+)$/m);
+    if (markdownHeading) {
+      return markdownHeading[1].replace(/\s*#+\s*$/g, '').trim();
+    }
+  }
+  return '';
+}
+
+function firstParagraphFromSections(sections: BlogSection[]): string {
+  for (const section of sections) {
+    const content = section.content || '';
+    const htmlParagraph = content.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+    if (htmlParagraph) {
+      const paragraph = stripHtml(htmlParagraph[1]).replace(/^#{1,6}\s+/, '');
+      if (paragraph.length >= 40) return paragraph;
+    }
+
+    const plainParagraph = stripHtml(content)
+      .split(/(?<=\.)\s+/)
+      .map((part) => part.replace(/^#{1,6}\s+/, '').trim())
+      .find((part) => part.length >= 40);
+    if (plainParagraph) return plainParagraph;
+  }
+  return '';
+}
+
+export function isPlaceholderBlog(blog: Pick<BlogData, 'slug' | 'title' | 'sections'>): boolean {
+  const title = (blog.title || '').trim().toLowerCase();
+  const slug = (blog.slug || '').trim().toLowerCase();
+  if (PLACEHOLDER_TITLES.has(title) || slug === 'title') return true;
+
+  const blob = (blog.sections || [])
+    .map((section) => `${section.title || ''} ${section.content || ''}`)
+    .join(' ')
+    .toLowerCase();
+  return blob.includes('para title') && blob.includes('bold text for emphasis');
+}
+
+function resolveCoverImage(blog: BlogData): string {
+  const slug = (blog.slug || '').toLowerCase();
+  const localCover = LOCAL_COVER_BY_SLUG[slug];
+  if (localCover && (!blog.coverImage || slug === 'digital-marketing')) {
+    return localCover;
+  }
+  return blog.coverImage || '';
+}
+
+function enrichPublicBlog(blog: BlogData): BlogData {
+  const storedTitle = (blog.title || '').trim();
+  const heading = firstHeadingFromSections(blog.sections || []);
+  const paragraph = firstParagraphFromSections(blog.sections || []);
+  const title = heading && heading.length > storedTitle.length + 8 ? heading : storedTitle;
+
+  const metaDescription = (blog.meta?.description || '').trim();
+  const description =
+    metaDescription && metaDescription.toLowerCase() !== storedTitle.toLowerCase()
+      ? metaDescription
+      : paragraph || metaDescription || title;
+
+  let category = blog.category || 'Blog';
+  if (
+    /digital marketing/i.test(`${title} ${blog.slug}`) &&
+    /^(blog|design\s*&\s*vfx)$/i.test(category.trim())
+  ) {
+    category = 'Digital Marketing';
+  }
+
+  const metaTitle = (blog.meta?.title || '').trim();
+  return {
+    ...blog,
+    title,
+    category,
+    coverImage: resolveCoverImage(blog),
+    sections: (blog.sections || [])
+      .filter((section) => {
+        if (section.type !== 'heading') return true;
+        const headingText = (section.content || '').trim().toLowerCase();
+        return !GENERIC_SECTION_TITLES.has(headingText);
+      })
+      .map((section) => {
+        const sectionTitle = (section.title || '').trim();
+        if (sectionTitle && GENERIC_SECTION_TITLES.has(sectionTitle.toLowerCase())) {
+          return { ...section, title: undefined };
+        }
+        return section;
+      }),
+    meta: {
+      title:
+        !metaTitle ||
+        metaTitle.length <= 2 ||
+        metaTitle.toLowerCase() === storedTitle.toLowerCase() ||
+        metaTitle.length + 8 < title.length
+          ? title
+          : metaTitle,
+      description,
+      keywords: blog.meta?.keywords || '',
+    },
+  };
+}
+
+function preparePublicBlogs(blogs: BlogData[]): BlogData[] {
+  return blogs.filter((blog) => !isPlaceholderBlog(blog)).map(enrichPublicBlog);
+}
+
+function toPublicBlog(blog: BlogData | null): BlogData | null {
+  if (!blog) return null;
+  const transformed = transformBlogData(blog as unknown as Record<string, unknown>);
+  if (isPlaceholderBlog(transformed)) return null;
+  return enrichPublicBlog(transformed);
+}
+
+export function getBlogCardDescription(blog: BlogData, maxLength = 110): string {
+  const description = (blog.meta?.description || '').trim();
+  if (!description) return '';
+  if (description.length <= maxLength) return description;
+  return `${description.slice(0, maxLength).trim()}...`;
+}
+
 /** Convert CRM nested section shapes into website renderer shape. */
 export function normalizeSections(rawSections: unknown): BlogSection[] {
   if (!Array.isArray(rawSections)) return [];
@@ -628,7 +778,7 @@ async function fetchBlogFromFirestore(slug: string): Promise<BlogData | null> {
     if (!blogsSnapshot.empty) {
       const data = blogsSnapshot.docs[0].data();
       if (!isPublishedBlog(data)) return null;
-      return transformBlogData(data as Record<string, unknown>);
+      return toPublicBlog(transformBlogData(data as Record<string, unknown>));
     }
   }
   return null;
@@ -641,12 +791,12 @@ export async function getBlogBySlug(slug: string): Promise<BlogData | null> {
       if (blog) return blog;
     }
     for (const candidate of slugLookupVariants(slug)) {
-      if (LOCAL_BLOGS[candidate]) return LOCAL_BLOGS[candidate];
+      if (LOCAL_BLOGS[candidate]) return toPublicBlog(LOCAL_BLOGS[candidate]);
     }
     return null;
   } catch {
     for (const candidate of slugLookupVariants(slug)) {
-      if (LOCAL_BLOGS[candidate]) return LOCAL_BLOGS[candidate];
+      if (LOCAL_BLOGS[candidate]) return toPublicBlog(LOCAL_BLOGS[candidate]);
     }
     return null;
   }
@@ -669,7 +819,7 @@ export async function getAllBlogs(): Promise<BlogData[]> {
     
     // 2. Add Static Blogs (Firebase wins on duplicate slug)
     const staticBlogs = Object.values(LOCAL_BLOGS).map(b => transformBlogData(b as unknown as Record<string, unknown>));
-    allBlogs = dedupeBlogsBySlug([...staticBlogs, ...allBlogs]);
+    allBlogs = preparePublicBlogs(dedupeBlogsBySlug([...staticBlogs, ...allBlogs]));
 
     // 3. Sort by Date
     return allBlogs.sort((a, b) => {
@@ -678,50 +828,17 @@ export async function getAllBlogs(): Promise<BlogData[]> {
       return dateB - dateA;
     });
   } catch {
-    return Object.values(LOCAL_BLOGS).map(b => transformBlogData(b as unknown as Record<string, unknown>));
+    return preparePublicBlogs(Object.values(LOCAL_BLOGS).map(b => transformBlogData(b as unknown as Record<string, unknown>)));
   }
 }
 
 export async function getTotalBlogsCount(): Promise<number> {
-  let firebaseCount = 0;
-  try {
-    if (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID && process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID !== "placeholder") {
-      const blogsSnapshot = await getDocs(collection(db, "blogs"));
-      firebaseCount = blogsSnapshot.docs.filter(doc => isPublishedBlog(doc.data())).length;
-    }
-  } catch (e) {}
-  
-  const staticCount = Object.keys(LOCAL_BLOGS).length;
-  return firebaseCount + staticCount;
+  return (await getAllBlogs()).length;
 }
 
 export async function getBlogsPaginated(limitCount: number = 15, lastVisible?: any): Promise<{ blogs: BlogData[], lastDoc?: any }> {
   try {
-    let allBlogs: BlogData[] = [];
-    
-    // 1. Fetch from Firebase
-    if (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID && process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID !== "placeholder") {
-      const blogsSnapshot = await getDocs(collection(db, "blogs"));
-      if (!blogsSnapshot.empty) {
-        allBlogs = blogsSnapshot.docs
-          .map(doc => doc.data())
-          .filter(isPublishedBlog)
-          .map((data) => transformBlogData(data as Record<string, unknown>));
-      }
-    }
-    
-    // 2. Add Static Blogs (Firebase wins on duplicate slug)
-    const staticBlogs = Object.values(LOCAL_BLOGS).map(b => transformBlogData(b as unknown as Record<string, unknown>));
-    allBlogs = dedupeBlogsBySlug([...staticBlogs, ...allBlogs]);
-
-    // 3. Sort by Date
-    allBlogs.sort((a, b) => {
-      const dateA = new Date(a.date).getTime();
-      const dateB = new Date(b.date).getTime();
-      return dateB - dateA;
-    });
-
-    // 4. Manual Pagination for the combined list
+    const allBlogs = await getAllBlogs();
     const startIdx = lastVisible ? parseInt(lastVisible) : 0;
     const paginatedBlogs = allBlogs.slice(startIdx, startIdx + limitCount);
     const nextIdx = (startIdx + limitCount < allBlogs.length) ? (startIdx + limitCount).toString() : undefined;
@@ -730,8 +847,10 @@ export async function getBlogsPaginated(limitCount: number = 15, lastVisible?: a
       blogs: paginatedBlogs, 
       lastDoc: nextIdx 
     };
-  } catch (error) {
-    const staticBlogs = Object.values(LOCAL_BLOGS).slice(0, limitCount);
+  } catch {
+    const staticBlogs = preparePublicBlogs(
+      Object.values(LOCAL_BLOGS).map(b => transformBlogData(b as unknown as Record<string, unknown>))
+    ).slice(0, limitCount);
     return { blogs: staticBlogs, lastDoc: undefined };
   }
 }

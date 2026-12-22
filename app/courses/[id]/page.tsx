@@ -22,8 +22,8 @@ export async function generateMetadata({
   if (!course) return { title: 'Course' };
 
   return {
-    title: getCourseTabName(course),
-    description: course.description,
+    title: `${getCourseTabName(course)} Course in Pimpri Chinchwad`,
+    description: `${course.description} Duration: ${course.duration}. Enquire at ZICA ZIMA PCMC.`,
   };
 }
 
@@ -35,5 +35,26 @@ export default async function CourseDetailsPage({ params }: { params: Promise<{ 
     notFound();
   }
 
-  return <CourseDetailsClient course={course} />;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: course.name,
+    description: course.description,
+    provider: {
+      '@type': 'EducationalOrganization',
+      name: 'ZICA ZIMA PCMC',
+      sameAs: 'https://www.zicazimapcmc.com',
+    },
+    timeRequired: course.duration,
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <CourseDetailsClient course={course} />
+    </>
+  );
 }

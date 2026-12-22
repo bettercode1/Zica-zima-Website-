@@ -9,6 +9,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/components/portal/Navbar';
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
 import type { BvocProgram, MedhaviProgramContent, SyllabusSemester } from '@/lib/bvocSyllabus';
+import { getCourseBrochureFileName, getCourseBrochureHref } from '@/lib/brochures';
+import { trackWhatsAppClick } from '@/components/analytics/GoogleAnalytics';
 
 const Footer = dynamic(() => import('@/components/portal/Footer'), { ssr: false });
 
@@ -403,7 +405,7 @@ function MedhaviProgramSections({ content }: { content: MedhaviProgramContent })
 }
 
 function SyllabusSection({ program }: { program: BvocProgram }) {
-  const [syllabusOpen, setSyllabusOpen] = useState(false);
+  const [syllabusOpen, setSyllabusOpen] = useState(true);
   const [openYears, setOpenYears] = useState<Record<number, boolean>>({});
 
   const toggleYear = (yearNumber: number) => {
@@ -654,13 +656,33 @@ export default function BvocProgramPage({ program }: { program: BvocProgram }) {
                 ? 'Join ZICA ZIMA PCMC in partnership with Medhavi Skills University — studio learning with industry training from day one.'
                 : 'Join ZICA ZIMA PCMC — where classroom learning meets real studio experience from day one.'}
             </p>
-            <Link
-              href="/#admissions"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-emerald-800 font-black text-xs uppercase tracking-widest shadow-lg hover:scale-105 active:scale-95 transition-transform"
-            >
-              Apply Now
-              <span className="material-symbols-outlined text-lg">arrow_forward</span>
-            </Link>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link
+                href={`/?course=${encodeURIComponent(program.title)}#admissions`}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-emerald-800 font-black text-xs uppercase tracking-widest shadow-lg hover:scale-105 active:scale-95 transition-transform"
+              >
+                Apply Now
+                <span className="material-symbols-outlined text-lg">arrow_forward</span>
+              </Link>
+              {getCourseBrochureHref(program.id) ? (
+                <a
+                  href={getCourseBrochureHref(program.id) ?? undefined}
+                  download={getCourseBrochureFileName(program.id, program.title)}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/40 bg-white/10 text-white font-black text-xs uppercase tracking-widest hover:bg-white/20 transition-colors"
+                >
+                  Brochure
+                </a>
+              ) : null}
+              <a
+                href={`https://wa.me/919028757041?text=${encodeURIComponent(`I'd like details of ${program.title} at ZICA ZIMA PCMC`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick({ course: program.title, source: 'bvoc-page' })}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/40 bg-[#25D366]/20 text-white font-black text-xs uppercase tracking-widest hover:bg-[#25D366]/35 transition-colors"
+              >
+                WhatsApp Details
+              </a>
+            </div>
           </motion.div>
         </div>
       </div>
