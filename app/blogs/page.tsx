@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/portal/Navbar";
 import Footer from "@/components/portal/Footer";
-import { getBlogsPaginated, BlogData, getTotalBlogsCount, getBlogCardDescription } from "@/lib/blogs";
+import { getBlogsPaginated, BlogData, getTotalBlogsCount, getBlogCardDescription, getBlogCoverSrc } from "@/lib/blogs";
 import { BlogMediaImage } from "@/components/portal/BlogContentRenderer";
 import { motion, AnimatePresence } from "framer-motion";
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
@@ -22,9 +22,10 @@ const BlogCard = ({ blog, index }: { blog: BlogData, index: number }) => {
       <div className="absolute inset-0 bg-slate-800">
         {blog.coverImage ? (
           <BlogMediaImage
-            src={blog.coverImage}
+            src={getBlogCoverSrc(blog)}
             alt={blog.title}
             fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
             className="object-cover opacity-60 group-hover:scale-110 transition-transform duration-700 ease-out"
           />
         ) : null}

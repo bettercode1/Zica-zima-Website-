@@ -21,12 +21,14 @@ export function BlogMediaImage({
   fill,
   className,
   priority,
+  sizes,
 }: {
   src: string;
   alt: string;
   fill?: boolean;
   className?: string;
   priority?: boolean;
+  sizes?: string;
 }) {
   if (!src) return null;
 
@@ -51,6 +53,7 @@ export function BlogMediaImage({
         height={fill ? undefined : 675}
         className={className}
         priority={priority}
+        sizes={sizes}
         unoptimized={
           isRemoteHttp(src) &&
           (src.includes('firebasestorage') || (!src.includes('unsplash') && !src.includes('googleusercontent')))

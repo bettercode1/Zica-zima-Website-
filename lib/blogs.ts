@@ -588,6 +588,15 @@ function toPublicBlog(blog: BlogData | null): BlogData | null {
   return enrichPublicBlog(transformed);
 }
 
+/** Inline base64 covers are served from an API route so they don't bloat page HTML. */
+export function getBlogCoverSrc(blog: Pick<BlogData, 'slug' | 'coverImage'>): string {
+  const cover = blog.coverImage || '';
+  if (cover.startsWith('data:') && blog.slug) {
+    return `/api/blog-cover/${encodeURIComponent(blog.slug)}/`;
+  }
+  return cover;
+}
+
 export function getBlogCardDescription(blog: BlogData, maxLength = 110): string {
   const description = (blog.meta?.description || '').trim();
   if (!description) return '';

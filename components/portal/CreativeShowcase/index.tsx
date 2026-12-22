@@ -35,6 +35,7 @@ export default function CreativeShowcase() {
         <div className="mt-12 flex flex-col items-center gap-3 text-center">
           <Link
             href="/courses/"
+            prefetch={false}
             className="kinetic-gradient inline-flex rounded-full px-7 py-3 text-sm font-extrabold text-white"
           >
             Explore animation & gaming courses

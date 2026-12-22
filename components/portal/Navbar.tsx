@@ -344,6 +344,7 @@ export default function Navbar() {
             >
               <Link
                 href="/courses"
+                prefetch={false}
                 onClick={() => {
                   setActiveSection('courses');
                   setIsCoursesOpen(false);
@@ -580,6 +581,7 @@ export default function Navbar() {
 
             <Link
               href="/gallery"
+              prefetch={false}
               onClick={() => setActiveSection('gallery')}
               className={`relative py-2 text-[12px] 2xl:text-sm font-bold tracking-wide 2xl:tracking-wider uppercase transition-all duration-300 group ${
                 activeSection === 'gallery' ? 'text-orange-600' : 'text-slate-900 hover:text-blue-600'

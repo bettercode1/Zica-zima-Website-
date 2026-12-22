@@ -1,12 +1,19 @@
 import Link from 'next/link';
 import { unstable_cache } from 'next/cache';
 import styles from './BlogSection.module.css';
-import { getAllBlogs, getBlogCardDescription, type BlogData } from '@/lib/blogs';
+import { getAllBlogs, getBlogCardDescription, getBlogCoverSrc } from '@/lib/blogs';
 import { BlogMediaImage } from '@/components/portal/BlogContentRenderer';
 
 const getHomeBlogs = unstable_cache(
-  async () => (await getAllBlogs()).slice(0, 4),
-  ['home-blogs-v2'],
+  async () =>
+    (await getAllBlogs()).slice(0, 4).map((blog) => ({
+      slug: blog.slug,
+      title: blog.title,
+      date: blog.date,
+      description: getBlogCardDescription(blog),
+      cover: getBlogCoverSrc(blog),
+    })),
+  ['home-blogs-v3'],
   { revalidate: 3600 }
 );
 
@@ -31,6 +38,7 @@ const BlogCard = ({
             src={bgImage}
             alt={title}
             fill
+            sizes="(min-width: 1280px) 25vw, (min-width: 768px) 50vw, 100vw"
             className="object-cover opacity-60"
           />
         ) : null}
@@ -67,13 +75,13 @@ export default async function BlogSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 lg:gap-8 justify-items-center w-full min-h-[400px]">
-          {blogs.map((blog: BlogData) => (
+          {blogs.map((blog) => (
             <BlogCard
               key={blog.slug}
               title={blog.title}
-              desc={getBlogCardDescription(blog)}
+              desc={blog.description}
               link={`/blogs/${blog.slug}`}
-              bgImage={blog.coverImage}
+              bgImage={blog.cover}
               date={blog.date}
             />
           ))}

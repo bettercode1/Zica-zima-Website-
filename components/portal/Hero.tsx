@@ -65,6 +65,7 @@ export default function Hero() {
                 </Link>
                 <Link
                   href="/courses/"
+                  prefetch={false}
                   className="rounded-full border border-white/40 bg-white/10 px-8 py-3.5 text-base font-bold text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-[#141a3b] md:px-10 md:py-4 md:text-lg"
                 >
                   Explore Courses

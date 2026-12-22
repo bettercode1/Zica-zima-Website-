@@ -4,7 +4,7 @@ import Navbar from '@/components/portal/Navbar';
 import Footer from '@/components/portal/Footer';
 import BlogContentRenderer, { BlogMediaImage } from '@/components/portal/BlogContentRenderer';
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
-import { getBlogBySlug, getAllBlogs } from '@/lib/blogs';
+import { getBlogBySlug, getAllBlogs, getBlogCoverSrc } from '@/lib/blogs';
 import { logger } from '@/lib/logger';
 import { notFound } from 'next/navigation';
 import type { Metadata } from "next";
@@ -62,9 +62,10 @@ export default async function BlogDetail({ params }: Props) {
       <section className="relative flex h-[50vh] min-h-[320px] items-center justify-center overflow-hidden md:h-[60vh]">
         {hasCover ? (
           <BlogMediaImage
-            src={blog.coverImage}
+            src={getBlogCoverSrc(blog)}
             alt={blog.title}
             fill
+            sizes="100vw"
             className="object-cover brightness-50"
             priority
           />
