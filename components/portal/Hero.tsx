@@ -122,14 +122,18 @@ export default function Hero() {
               transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
               className="font-headline text-[clamp(2rem,6.5vw,5rem)] font-black leading-[1.22] md:leading-[1.18] tracking-tight text-white text-center md:text-left overflow-visible"
             >
-              <span className="block pb-0.5">Best</span>
-              <span className="block py-1 md:py-1.5 leading-[1.3]">
-                <span className="inline-block italic text-[#ff7b1c] drop-shadow-[0_0_24px_rgba(255,123,28,0.25)]">
+              <span className="inline-flex items-baseline justify-center md:justify-start gap-3 pb-0.5">
+                <span className="inline-flex items-center rounded-2xl border border-amber-300/40 bg-gradient-to-br from-amber-300 via-orange-500 to-rose-500 px-3.5 py-0.5 text-[1.15em] font-black leading-none text-slate-950 shadow-[0_0_40px_rgba(255,145,28,0.55)]">
+                  #1
+                </span>
+              </span>
+              <span className="block py-1 md:py-1.5 leading-[1.2]">
+                <span className="inline-block italic uppercase text-[#ff7b1c] drop-shadow-[0_0_24px_rgba(255,123,28,0.3)]">
                   Animation and VFX
                 </span>
               </span>
               <span className="block pt-0.5 max-w-[16ch] md:max-w-2xl mx-auto md:mx-0">
-                Institute in Pimpri Chinchwad Pune.
+                Institute in <span className="bg-gradient-to-r from-amber-200 via-white to-orange-200 bg-clip-text text-transparent">INDIA</span>
               </span>
             </motion.h1>
 
