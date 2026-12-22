@@ -14,14 +14,14 @@ const FAQS = [
       "The campus is at C701–C706, Gera's Imperium Gateway, Nashik Phata Metro Station, Pimpri, Pune. It is on the Nashik Phata Metro and is easy to reach from Pune and Pimpri Chinchwad.",
   },
   {
-    question: 'Are the Saturday workshops free?',
+    question: 'Are the Saturday demo lectures free?',
     answer:
-      'Yes. Free 2-hour workshops run every Saturday from 11 AM to 1 PM and 3 PM to 5 PM, starting 2 January 2027. Each Saturday has 25 seats. Register on the workshop page.',
+      'Yes. Complimentary demo lectures for our courses run every Saturday in two sessions: 11:00 AM to 1:00 PM and 3:00 PM to 5:00 PM. Register on the demo lectures page.',
   },
   {
     question: 'How do I ask about a course?',
     answer:
-      'Use Enquire Now on this site, or call +91 90287 57041 and +91 90287 57042. The admissions desk will follow up with the details for the course you choose.',
+      'Use the enquiry page, Enquire Now on this site, or call +91 90287 57041 and +91 90287 57042. The admissions desk will follow up with the details for the course you choose.',
   },
   {
     question: 'Do you help with placements?',
@@ -31,7 +31,7 @@ const FAQS = [
   {
     question: 'Can I join after 10th or 12th?',
     answer:
-      'The Saturday workshops are open after 10th, after 12th, and to diploma, undergraduate, graduate, and postgraduate learners. For a full course or degree, check the programme page or send an enquiry so the admissions team can confirm the right path.',
+      'The Saturday demo lectures are open after 10th, after 12th, and to diploma, undergraduate, graduate, and postgraduate learners. For a full course or degree, check the programme page or send an enquiry so the admissions team can confirm the right path.',
   },
 ];
 
@@ -47,7 +47,7 @@ export default function FaqSection() {
             Frequently asked questions
           </h2>
           <p className="mt-4 max-w-md text-sm font-medium leading-relaxed text-slate-600 md:text-base">
-            Quick answers about courses, the PCMC campus, Saturday workshops, and how to enquire.
+            Quick answers about courses, the PCMC campus, Saturday demo lectures, and how to enquire.
           </p>
         </div>
         <div className="divide-y divide-slate-200 rounded-3xl border border-slate-200 bg-slate-50">

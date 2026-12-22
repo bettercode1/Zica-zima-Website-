@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEnquirySubmit } from '@/components/analytics/GoogleAnalytics';
 import { SocialIcon } from 'react-social-icons';
 import { CAMPUS_ADDRESS_LINES, CAMPUS_MAPS_URL } from '@/lib/campus';
-import type { EnquiryBrand, EnquiryCourseGroups } from '@/lib/courses';
+import { ENQUIRY_INTERESTS, mapCourseNameToInterest } from '@/lib/courses';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 type VerifyDetail = { firebaseSaved: boolean; emailSent: boolean; docId?: string } | null;
@@ -58,84 +58,31 @@ function ThankYouModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-export default function ContactForm() {
-  const [courseGroups, setCourseGroups] = useState<EnquiryCourseGroups>({
-    ZICA: [],
-    ZIMA: [],
-    MODULAR: [],
-    DEGREE: [],
-  });
-  const [selectedBrand, setSelectedBrand] = useState<EnquiryBrand | ''>('');
-  const [form, setForm] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    course: '',
+const emptyContactForm = {
+  name: '',
+  phone: '',
+  email: '',
+  course: '',
+  location: '',
+  message: '',
+};
 
-    message: '',
-  });
+function getInitialContactForm() {
+  if (typeof window === 'undefined') return emptyContactForm;
+  const courseParam = new URLSearchParams(window.location.search).get('course');
+  if (!courseParam) return emptyContactForm;
+  return {
+    ...emptyContactForm,
+    course: mapCourseNameToInterest(courseParam),
+    message: `I am interested in ${courseParam}`,
+  };
+}
+
+export default function ContactForm() {
+  const [form, setForm] = useState(getInitialContactForm);
   const [status, setStatus] = useState<Status>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [verifyDetail, setVerifyDetail] = useState<VerifyDetail>(null);
-  const urlCourseApplied = useRef(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    const loadCourseGroups = async () => {
-      try {
-        const { getEnquiryCourseGroups } = await import('@/lib/courses');
-        if (cancelled) return;
-        setCourseGroups(getEnquiryCourseGroups());
-      } catch {
-        // Keep the local course list if CMS is unavailable.
-      }
-    };
-
-    void loadCourseGroups();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (urlCourseApplied.current) return;
-    const courseParam = new URLSearchParams(window.location.search).get('course');
-    if (!courseParam) return;
-
-    const brands: EnquiryBrand[] = ['ZICA', 'ZIMA', 'MODULAR', 'DEGREE'];
-    let match: { brand: EnquiryBrand; course: string } | null = null;
-    for (const brand of brands) {
-      const found = courseGroups[brand].find(
-        (course) => course.toLowerCase() === courseParam.toLowerCase()
-      );
-      if (found) {
-        match = { brand, course: found };
-        break;
-      }
-    }
-    const interestMessage = `I am interested in ${courseParam}`;
-    if (match) {
-      urlCourseApplied.current = true;
-      setSelectedBrand(match.brand);
-      setForm((prev) => ({
-        ...prev,
-        course: match.course,
-        message:
-          !prev.message || prev.message.startsWith('I am interested in ')
-            ? interestMessage
-            : prev.message,
-      }));
-      return;
-    }
-
-    setForm((prev) => ({
-      ...prev,
-      message:
-        !prev.message || prev.message.startsWith('I am interested in ')
-          ? interestMessage
-          : prev.message,
-    }));
-  }, [courseGroups]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -152,7 +99,7 @@ export default function ContactForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
-          category: selectedBrand,
+          category: form.course,
           source: 'website-contact-form',
           pageUrl: window.location.href,
         }),
@@ -167,7 +114,7 @@ export default function ContactForm() {
           emailSent:     data.emailSent     ?? false,
           docId: data.results?.firebase?.replace('saved:', '') ?? undefined,
         });
-        setForm({ name: '', phone: '', email: '', course: '', message: '' });
+        setForm(emptyContactForm);
       } else {
         const data = await res.json();
         setErrorMsg(data.error || 'Something went wrong. Please try again.');
@@ -266,7 +213,7 @@ export default function ContactForm() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-extrabold text-slate-500 uppercase block tracking-[0.2em] ml-1">
-                    Full Name
+                    Full Name <span className="text-orange-600">*</span>
                   </label>
                   <input
                     type="text"
@@ -274,12 +221,13 @@ export default function ContactForm() {
                     value={form.name}
                     onChange={handleChange}
                     placeholder="Enter your name"
+                    required
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-5 py-5 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all outline-none text-slate-900 font-semibold placeholder:text-slate-300 shadow-sm"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-extrabold text-slate-500 uppercase block tracking-[0.2em] ml-1">
-                    Phone Number
+                    Phone Number <span className="text-orange-600">*</span>
                   </label>
                   <div className="flex gap-0 shadow-sm rounded-xl overflow-hidden border border-slate-200 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all">
                     <select className="bg-slate-100 border-r border-slate-200 px-4 py-5 outline-none text-slate-700 font-bold text-sm appearance-none cursor-pointer hover:bg-slate-200 transition-colors">
@@ -306,7 +254,7 @@ export default function ContactForm() {
 
               <div className="space-y-1.5">
                 <label className="text-[11px] font-extrabold text-slate-500 uppercase block tracking-[0.2em] ml-1">
-                  Email Address
+                  Email Address <span className="normal-case tracking-normal font-semibold text-slate-400">(optional)</span>
                 </label>
                 <input
                   type="email"
@@ -318,61 +266,47 @@ export default function ContactForm() {
                 />
               </div>
 
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-extrabold text-slate-500 uppercase block tracking-[0.2em] ml-1">
-                    Select Brand
-                  </label>
-                  <div className="relative group">
-                    <select
-                      value={selectedBrand}
-                      onChange={(e) => {
-                        setSelectedBrand(e.target.value as EnquiryBrand);
-                        setForm(prev => ({ ...prev, course: '' }));
-                      }}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-5 py-5 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all outline-none text-slate-900 font-bold appearance-none cursor-pointer shadow-sm"
-                      required
-                    >
-                      <option value="" disabled hidden>Choose category</option>
-                      <option value="ZICA">ZICA Courses</option>
-                      <option value="ZIMA">ZIMA Courses</option>
-                      <option value="MODULAR">Modular Courses</option>
-                      <option value="DEGREE">Degree Courses</option>
-                    </select>
-                    <svg className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-extrabold text-slate-500 uppercase block tracking-[0.2em] ml-1">
-                    Select Course
-                  </label>
-                  <div className="relative group">
-                    <select
-                      name="course"
-                      value={form.course}
-                      onChange={handleChange}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-5 py-5 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all outline-none text-slate-900 font-bold appearance-none cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                      required
-                      disabled={!selectedBrand}
-                    >
-                      <option value="" disabled hidden>Choose your course</option>
-                      {selectedBrand && courseGroups[selectedBrand].map(course => (
-                        <option key={course} value={course}>{course}</option>
-                      ))}
-                    </select>
-                    <svg className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
-                    </svg>
-                  </div>
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-extrabold text-slate-500 uppercase block tracking-[0.2em] ml-1">
+                  What do you want to learn? <span className="text-orange-600">*</span>
+                </label>
+                <div className="relative group">
+                  <select
+                    name="course"
+                    value={form.course}
+                    onChange={handleChange}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-5 py-5 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all outline-none text-slate-900 font-bold appearance-none cursor-pointer shadow-sm"
+                    required
+                  >
+                    <option value="" disabled hidden>Choose an option</option>
+                    {ENQUIRY_INTERESTS.map((interest) => (
+                      <option key={interest} value={interest}>{interest}</option>
+                    ))}
+                  </select>
+                  <svg className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+                  </svg>
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-[11px] font-extrabold text-slate-500 uppercase block tracking-[0.2em] ml-1">
-                  Your Message
+                  Your Area <span className="text-orange-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="location"
+                  value={form.location}
+                  onChange={handleChange}
+                  placeholder="e.g. Pimpri, Wakad or Pune"
+                  required
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-5 py-5 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all outline-none text-slate-900 font-semibold placeholder:text-slate-300 shadow-sm"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-extrabold text-slate-500 uppercase block tracking-[0.2em] ml-1">
+                  Your Message <span className="normal-case tracking-normal font-semibold text-slate-400">(optional)</span>
                 </label>
                 <textarea
                   name="message"

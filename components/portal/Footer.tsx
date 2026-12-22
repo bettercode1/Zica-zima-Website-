@@ -87,7 +87,12 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/workshop" className="text-slate-400 hover:text-orange-500 transition-colors">
-                  Free Workshops
+                  Demo Lectures
+                </Link>
+              </li>
+              <li>
+                <Link href="/enquiry" className="text-slate-400 hover:text-orange-500 transition-colors">
+                  Enquiry
                 </Link>
               </li>
               <li>

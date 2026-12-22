@@ -29,7 +29,7 @@ export default function Recruiters({ compact = false }: { compact?: boolean }) {
   const doubledRecruiters = [...recruiters, ...recruiters];
 
   return (
-    <section className={`${compact ? 'relative z-20 -mt-10 py-4 md:py-6' : 'py-16 md:py-32'} bg-slate-50 overflow-hidden border-y border-slate-100 scroll-mt-28`}>
+    <section className={`${compact ? 'relative py-4 md:py-6' : 'py-16 md:py-32'} bg-slate-50 overflow-hidden border-y border-slate-100 scroll-mt-28`}>
       <div className={`container mx-auto px-4 sm:px-8 relative z-10 ${compact ? 'mb-2' : 'mb-6 md:mb-12'}`}>
         <div className="flex flex-col items-center text-center">
           <span className="text-orange-600 font-bold text-[10px] md:text-xs uppercase tracking-[0.3em] block mb-2">Our Network</span>

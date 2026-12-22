@@ -18,6 +18,7 @@ const staticRoutes: Array<{
   { path: '/courses/degree/bvoc-animation-visual-effects/', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/blogs/', changeFrequency: 'daily', priority: 0.8 },
   { path: '/workshop/', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/enquiry/', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/gallery/', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/director/', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/alumni/', changeFrequency: 'monthly', priority: 0.6 },

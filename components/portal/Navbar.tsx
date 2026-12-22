@@ -77,7 +77,7 @@ export default function Navbar() {
       bgColor: "#fff7ed",
       textColor: "#c2410c",
       links: [
-        { label: "Free Workshops", href: "/workshop", ariaLabel: "Free Saturday workshops" },
+        { label: "Demo Lectures", href: "/workshop", ariaLabel: "Saturday demo lectures" },
         { label: "Blog", href: "/blogs", ariaLabel: "Read our blogs" },
         { label: "Gallery", href: "/gallery", ariaLabel: "Gallery" },
         { label: "MKCL (Govt. Certification)", href: "https://klic.mkcl.org/klic-courses", ariaLabel: "MKCL Govt. Certification" },
@@ -537,7 +537,7 @@ export default function Navbar() {
                 activeSection === 'workshop' ? 'text-orange-600' : 'text-slate-900 hover:text-blue-600'
               }`}
             >
-              Workshops
+              Demo Lectures
               {activeSection === 'workshop' && (
                 <span className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600" />
               )}
@@ -672,7 +672,7 @@ export default function Navbar() {
           logoAlt="ZICA ZIMA PCMC"
           items={navItems}
           quickLinks={[
-            { label: 'Workshops', href: '/workshop', ariaLabel: 'Free Saturday workshops' },
+            { label: 'Demo Lectures', href: '/workshop', ariaLabel: 'Saturday demo lectures' },
             { label: 'Gallery', href: '/gallery', ariaLabel: 'Gallery' },
           ]}
           baseColor={isScrolled ? "rgba(255, 255, 255, 0.95)" : "rgba(255, 255, 255, 0.85)"}

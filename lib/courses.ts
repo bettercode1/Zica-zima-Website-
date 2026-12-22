@@ -2614,6 +2614,66 @@ export function getCourseById(id: string): Course | undefined {
 export const ENQUIRY_BRANDS = ['ZICA', 'ZIMA', 'MODULAR', 'DEGREE'] as const;
 export type EnquiryBrand = (typeof ENQUIRY_BRANDS)[number];
 
+export const ENQUIRY_INTERESTS = [
+  'Animation',
+  'VFX',
+  'Graphic Design',
+  'Filmmaking',
+  'Digital Marketing',
+  'Acting and Performing Arts',
+  'Game Design',
+  'Photography',
+  'Not sure yet',
+] as const;
+
+export type EnquiryInterest = (typeof ENQUIRY_INTERESTS)[number];
+
+export function isEnquiryInterest(value: string): value is EnquiryInterest {
+  return (ENQUIRY_INTERESTS as readonly string[]).includes(value);
+}
+
+export function mapCourseNameToInterest(courseName: string): EnquiryInterest | '' {
+  const value = courseName.trim().toLowerCase();
+  if (!value) return '';
+  if (value.includes('vfx') || value.includes('visual effect') || value.includes('houdini') || value.includes('after effect')) {
+    return 'VFX';
+  }
+  if (
+    value.includes('film') ||
+    value.includes('cinema') ||
+    value.includes('edit') ||
+    value.includes('direct') ||
+    value.includes('screen') ||
+    value.includes('sound') ||
+    value.includes('audio') ||
+    value.includes('music')
+  ) {
+    return 'Filmmaking';
+  }
+  if (value.includes('market')) return 'Digital Marketing';
+  if (value.includes('act') || value.includes('danc') || value.includes('fashion') || value.includes('groom')) {
+    return 'Acting and Performing Arts';
+  }
+  if (value.includes('game') || value.includes('unreal')) return 'Game Design';
+  if (value.includes('photo')) return 'Photography';
+  if (
+    value.includes('graphic') ||
+    value.includes('ui') ||
+    value.includes('ux') ||
+    value.includes('web') ||
+    value.includes('figma') ||
+    value.includes('illustrat') ||
+    value.includes('photoshop') ||
+    value.includes('corel')
+  ) {
+    return 'Graphic Design';
+  }
+  if (value.includes('anim') || value.includes('maya') || value.includes('blender') || value.includes('zbrush')) {
+    return 'Animation';
+  }
+  return 'Not sure yet';
+}
+
 export const DEGREE_ENQUIRY_COURSES = [
   'B.Voc in Graphics & Multimedia',
   'B.Voc in Animation',

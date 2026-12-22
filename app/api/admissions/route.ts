@@ -23,13 +23,14 @@ function getDb() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, phone, email, course, message, source, category, pageUrl } = body;
-    const resolvedCourse = typeof course === 'string' && course.trim() ? course.trim() : 'General Enquiry';
+    const { name, phone, email, course, message, source, category, pageUrl, location } = body;
+    const resolvedCourse = typeof course === 'string' && course.trim() ? course.trim() : '';
     const resolvedName = typeof name === 'string' ? name.trim() : '';
     const resolvedPhone = typeof phone === 'string' ? phone.trim() : String(phone ?? '').trim();
     const resolvedEmail = typeof email === 'string' && email.trim() ? email.trim() : null;
     const resolvedMessage = typeof message === 'string' && message.trim() ? message.trim() : null;
     const resolvedCategory = typeof category === 'string' && category.trim() ? category.trim() : null;
+    const resolvedLocation = typeof location === 'string' && location.trim() ? location.trim() : '';
     const resolvedPageUrl = typeof pageUrl === 'string' && pageUrl.trim() ? pageUrl.trim() : null;
     const resolvedSource =
       typeof source === 'string' && source.trim() ? source.trim() : 'website-contact-form';
@@ -38,6 +39,18 @@ export async function POST(req: NextRequest) {
     if (!resolvedName || !resolvedPhone) {
       return NextResponse.json(
         { error: 'Name and phone are required.' },
+        { status: 400 }
+      );
+    }
+    if (!resolvedCourse) {
+      return NextResponse.json(
+        { error: 'Please choose what you want to learn.' },
+        { status: 400 }
+      );
+    }
+    if (!resolvedLocation) {
+      return NextResponse.json(
+        { error: 'Please enter your area.' },
         { status: 400 }
       );
     }
@@ -50,6 +63,7 @@ export async function POST(req: NextRequest) {
       email: resolvedEmail,
       course: resolvedCourse,
       category: resolvedCategory,
+      location: resolvedLocation,
       message: resolvedMessage,
       pageUrl: resolvedPageUrl,
       status: 'new',

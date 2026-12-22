@@ -37,10 +37,10 @@ const TRAINING_MODES = [
     cta: 'See the campus',
   },
   {
-    title: 'Saturday demo',
-    description: 'Try a free 2-hour workshop every Saturday before you choose a full programme.',
+    title: 'Saturday demo lectures',
+    description: 'Attend a complimentary course demo lecture every Saturday, from 11:00 AM to 1:00 PM or 3:00 PM to 5:00 PM.',
     href: '/workshop/',
-    cta: 'Book a demo',
+    cta: 'Book a session',
   },
   {
     title: 'Degree path',
@@ -66,19 +66,18 @@ export default function Page() {
       <section className="px-4 sm:px-8 lg:px-24 py-8">
         <div className="max-w-6xl mx-auto rounded-3xl bg-slate-950 text-white px-6 py-8 md:px-10 md:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-2">
-            <p className="text-xs font-black uppercase tracking-[0.3em] text-orange-400">Free Saturday workshops</p>
-            <h2 className="font-headline text-5xl md:text-7xl font-black tracking-tight leading-none">FREE DEMO</h2>
-            <p className="font-headline text-xl md:text-2xl font-black">Not sure which career path to choose?</p>
+            <p className="text-xs font-black uppercase tracking-[0.3em] text-orange-400">Every Saturday</p>
+            <h2 className="font-headline text-4xl md:text-6xl font-black tracking-tight leading-none">Demo Lectures</h2>
+            <p className="font-headline text-xl md:text-2xl font-black">A professional introduction to our courses</p>
             <p className="text-slate-300 text-sm md:text-base max-w-2xl">
-              Explore Animation, Digital Marketing, VFX, Filmmaking, and Acting in a free 2-hour workshop.
-              Starting 2 January 2027. Only 25 seats per Saturday.
+              Complimentary demo lectures every Saturday, 11:00 AM – 1:00 PM and 3:00 PM – 5:00 PM.
             </p>
           </div>
           <Link
             href="/workshop/"
             className="inline-flex justify-center kinetic-gradient text-white px-6 py-3 rounded-full font-extrabold shrink-0"
           >
-            Register Now
+            Register for a Session
           </Link>
         </div>
       </section>

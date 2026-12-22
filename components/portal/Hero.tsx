@@ -11,7 +11,7 @@ const HERO_POSTER_SRC = '/image/Courses/zica-1.png';
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-[85vh] flex-col overflow-hidden bg-black sm:px-8 md:h-[88vh] lg:px-24">
+    <section className="relative flex min-h-[85vh] flex-col overflow-hidden bg-black sm:px-8 md:min-h-[88vh] lg:px-24">
       <div className="absolute inset-0 z-0">
         <Image
           src={HERO_POSTER_SRC}
@@ -29,7 +29,7 @@ export default function Hero() {
       </div>
       <HeroFilmReels />
 
-      <div className="container relative z-30 mx-auto flex w-full flex-1 flex-col items-center justify-center px-4 pt-8 pb-10 sm:px-0 md:items-start md:pt-14 md:pb-0">
+      <div className="container relative z-30 mx-auto flex w-full flex-1 flex-col items-center justify-center px-4 pt-8 pb-10 sm:px-0 md:items-start md:pt-14 md:pb-12">
         <div className="w-full max-w-4xl text-center md:text-left">
           <div className="min-w-0 space-y-6 md:space-y-8">
             <h1 className="min-h-[8.5rem] font-headline text-[clamp(2rem,6.5vw,5rem)] font-black leading-[1.22] tracking-tight text-white md:min-h-[11.5rem] md:leading-[1.18] overflow-visible text-center md:text-left">
@@ -61,7 +61,7 @@ export default function Hero() {
                   href="/workshop/"
                   className="kinetic-gradient rounded-full px-8 py-3.5 text-base font-bold text-white shadow-xl transition-all duration-200 hover:shadow-orange-500/40 active:scale-95 md:px-10 md:py-4 md:text-lg"
                 >
-                  Book a Demo
+                  Book a Demo Lecture
                 </Link>
                 <Link
                   href="/courses/"

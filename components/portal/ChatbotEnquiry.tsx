@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { trackEnquirySubmit } from '@/components/analytics/GoogleAnalytics';
-import type { EnquiryBrand, EnquiryCourseGroups } from '@/lib/courses';
+import { ENQUIRY_INTERESTS, mapCourseNameToInterest } from '@/lib/courses';
 import { OPEN_CHATBOT_EVENT } from '@/lib/utils';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
@@ -21,19 +21,12 @@ const fieldClass =
 export default function ChatbotEnquiry() {
   const [open, setOpen] = useState(false);
   const [showNudge, setShowNudge] = useState(true);
-  const [courseGroups, setCourseGroups] = useState<EnquiryCourseGroups>({
-    ZICA: [],
-    ZIMA: [],
-    MODULAR: [],
-    DEGREE: [],
-  });
-  const [pendingCourse, setPendingCourse] = useState('');
-  const [selectedBrand, setSelectedBrand] = useState<EnquiryBrand | ''>('');
   const [form, setForm] = useState({
     name: '',
     phone: '',
     email: '',
     course: '',
+    location: '',
     message: '',
   });
   const [status, setStatus] = useState<Status>('idle');
@@ -49,33 +42,6 @@ export default function ChatbotEnquiry() {
   };
 
   useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-
-    const loadCourses = async () => {
-      try {
-        const [{ getEnquiryCourseGroups }, { getMergedCourses }] = await Promise.all([
-          import('@/lib/courses'),
-          import('@/lib/websiteCms'),
-        ]);
-        if (cancelled) return;
-        setCourseGroups(getEnquiryCourseGroups());
-        const merged = await getMergedCourses();
-        if (cancelled) return;
-        setCourseGroups(getEnquiryCourseGroups(merged.zica, merged.zima));
-      } catch {
-        const { getEnquiryCourseGroups } = await import('@/lib/courses');
-        if (!cancelled) setCourseGroups(getEnquiryCourseGroups());
-      }
-    };
-
-    void loadCourses();
-    return () => {
-      cancelled = true;
-    };
-  }, [open]);
-
-  useEffect(() => {
     const openChatbot = (event: Event) => {
       const courseName =
         event instanceof CustomEvent && typeof event.detail?.course === 'string'
@@ -83,9 +49,9 @@ export default function ChatbotEnquiry() {
           : '';
       if (courseName) {
         const interestMessage = `I am interested in ${courseName}`;
-        setPendingCourse(courseName);
         setForm((prev) => ({
           ...prev,
+          course: mapCourseNameToInterest(courseName),
           message:
             !prev.message || prev.message.startsWith('I am interested in ')
               ? interestMessage
@@ -100,22 +66,6 @@ export default function ChatbotEnquiry() {
     window.addEventListener(OPEN_CHATBOT_EVENT, openChatbot);
     return () => window.removeEventListener(OPEN_CHATBOT_EVENT, openChatbot);
   }, []);
-
-  useEffect(() => {
-    if (!pendingCourse) return;
-    const brands: EnquiryBrand[] = ['ZICA', 'ZIMA', 'MODULAR', 'DEGREE'];
-    for (const brand of brands) {
-      const match = courseGroups[brand].find(
-        (course) => course.toLowerCase() === pendingCourse.toLowerCase()
-      );
-      if (match) {
-        setSelectedBrand(brand);
-        setForm((prev) => ({ ...prev, course: match }));
-        setPendingCourse('');
-        return;
-      }
-    }
-  }, [courseGroups, pendingCourse]);
 
   useEffect(() => {
     try {
@@ -144,7 +94,7 @@ export default function ChatbotEnquiry() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
-          category: selectedBrand,
+          category: form.course,
           source: 'website-enquiry-form',
           pageUrl: window.location.href,
         }),
@@ -153,8 +103,7 @@ export default function ChatbotEnquiry() {
       if (res.ok) {
         trackEnquirySubmit({ course: form.course, source: 'website-enquiry-form' });
         setStatus('success');
-        setForm({ name: '', phone: '', email: '', course: '', message: '' });
-        setSelectedBrand('');
+        setForm({ name: '', phone: '', email: '', course: '', location: '', message: '' });
       } else {
         const data = await res.json();
         setErrorMsg(data.error || 'Something went wrong. Please try again.');
@@ -338,7 +287,7 @@ export default function ChatbotEnquiry() {
                     </p>
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-black uppercase tracking-widest text-slate-500 ml-0.5">
-                        Full Name
+                        Full Name <span className="text-orange-600">*</span>
                       </label>
                       <input
                         type="text"
@@ -352,7 +301,7 @@ export default function ChatbotEnquiry() {
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-black uppercase tracking-widest text-slate-500 ml-0.5">
-                        Phone Number
+                        Phone Number <span className="text-orange-600">*</span>
                       </label>
                       <input
                         type="tel"
@@ -372,7 +321,7 @@ export default function ChatbotEnquiry() {
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-black uppercase tracking-widest text-slate-500 ml-0.5">
-                        Email Address
+                        Email Address <span className="normal-case tracking-normal font-semibold text-slate-400">(optional)</span>
                       </label>
                       <input
                         type="email"
@@ -385,52 +334,42 @@ export default function ChatbotEnquiry() {
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-black uppercase tracking-widest text-slate-500 ml-0.5">
-                        Category
-                      </label>
-                      <select
-                        value={selectedBrand}
-                        onChange={(e) => {
-                          setSelectedBrand(e.target.value as EnquiryBrand);
-                          setForm((prev) => ({ ...prev, course: '' }));
-                        }}
-                        required
-                        className={`${fieldClass} ${!selectedBrand ? 'text-slate-400' : ''}`}
-                      >
-                        <option value="" disabled>
-                          Choose category
-                        </option>
-                        <option value="ZICA">ZICA Courses</option>
-                        <option value="ZIMA">ZIMA Courses</option>
-                        <option value="MODULAR">Modular Courses</option>
-                        <option value="DEGREE">Degree Courses</option>
-                      </select>
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-black uppercase tracking-widest text-slate-500 ml-0.5">
-                        Course
+                        What do you want to learn? <span className="text-orange-600">*</span>
                       </label>
                       <select
                         name="course"
                         value={form.course}
                         onChange={handleChange}
                         required
-                        disabled={!selectedBrand}
-                        className={`${fieldClass} disabled:opacity-50 disabled:bg-slate-100 ${!form.course ? 'text-slate-400' : ''}`}
+                        className={`${fieldClass} ${!form.course ? 'text-slate-400' : ''}`}
                       >
                         <option value="" disabled>
-                          Choose your course
+                          Choose an option
                         </option>
-                        {selectedBrand &&
-                          courseGroups[selectedBrand].map((course) => (
-                            <option key={course} value={course}>
-                              {course}
-                            </option>
-                          ))}
+                        {ENQUIRY_INTERESTS.map((interest) => (
+                          <option key={interest} value={interest}>
+                            {interest}
+                          </option>
+                        ))}
                       </select>
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-black uppercase tracking-widest text-slate-500 ml-0.5">
-                        Message
+                        Your Area <span className="text-orange-600">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="location"
+                        value={form.location}
+                        onChange={handleChange}
+                        placeholder="e.g. Pimpri, Wakad or Pune"
+                        required
+                        className={fieldClass}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-black uppercase tracking-widest text-slate-500 ml-0.5">
+                        Message <span className="normal-case tracking-normal font-semibold text-slate-400">(optional)</span>
                       </label>
                       <textarea
                         name="message"

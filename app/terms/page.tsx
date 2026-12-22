@@ -20,8 +20,7 @@ export default function TermsPage() {
             availability, batch dates, and fees are confirmed by the admissions team.
           </p>
           <p>
-            Submitting an enquiry or workshop registration does not guarantee admission or a reserved seat beyond any
-            stated workshop capacity. Saturday workshop seats are limited and confirmed only after registration.
+            Submitting an enquiry or workshop registration does not guarantee admission. Workshop seats are confirmed only after registration.
           </p>
           <p>
             Placement guidance is available to students. The website does not promise a job, salary, or guaranteed
