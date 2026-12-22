@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import Image from 'next/image';
 import LazyImage from '@/components/ui/LazyImage';
 
 import { zicaCourses, zimaCourses, type Course } from '@/lib/courses';

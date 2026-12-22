@@ -106,7 +106,6 @@ export default function WhyUs() {
             className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 w-full"
           >
             {features.map((f, idx) => {
-              const glowColor = idx === 0 ? "orange" : idx === 1 ? "purple" : idx === 2 ? "blue" : "green";
               const iconColors = {
                 0: "text-orange-500 bg-orange-500/10 border-orange-500/20",
                 1: "text-purple-500 bg-purple-500/10 border-purple-500/20",

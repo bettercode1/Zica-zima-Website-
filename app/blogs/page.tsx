@@ -65,7 +65,6 @@ const BlogCard = ({ blog, index }: { blog: BlogData, index: number }) => {
 
 export default function BlogsPage() {
   const [blogs, setBlogs] = useState<BlogData[]>([]);
-  const [lastDocs, setLastDocs] = useState<any[]>([null]); // Store last doc of each page
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
@@ -81,15 +80,8 @@ export default function BlogsPage() {
   useEffect(() => {
     async function fetchPage() {
       setLoading(true);
-      // Fetch using the lastDoc of the previous page
-      const data = await getBlogsPaginated(BLOG_LIMIT, lastDocs[currentPage - 1]);
+      const data = await getBlogsPaginated(BLOG_LIMIT, String((currentPage - 1) * BLOG_LIMIT));
       setBlogs(data.blogs);
-      
-      // Store the lastDoc of the CURRENT page for the NEXT page
-      if (data.lastDoc && lastDocs.length <= currentPage) {
-        setLastDocs(prev => [...prev, data.lastDoc]);
-      }
-      
       setLoading(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }

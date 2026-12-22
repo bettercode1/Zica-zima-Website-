@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { trackEnquirySubmit } from '@/components/analytics/GoogleAnalytics';
 import { ENQUIRY_INTERESTS, mapCourseNameToInterest } from '@/lib/courses';
@@ -15,12 +15,24 @@ const WHATSAPP_URL =
 
 const NUDGE_STORAGE_KEY = 'zicazimapcmc:chatbot-nudge:dismissed-v9';
 
+const subscribeToNothing = () => () => {};
+
+function readNudgeDismissed(): boolean {
+  try {
+    return Boolean(sessionStorage.getItem(NUDGE_STORAGE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 const fieldClass =
   'w-full bg-white border border-slate-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500/25 focus:border-orange-500 text-sm font-semibold text-slate-900 placeholder:text-slate-400';
 
 export default function ChatbotEnquiry() {
   const [open, setOpen] = useState(false);
-  const [showNudge, setShowNudge] = useState(true);
+  const nudgeStored = useSyncExternalStore(subscribeToNothing, readNudgeDismissed, () => false);
+  const [nudgeDismissed, setNudgeDismissed] = useState(false);
+  const showNudge = !nudgeStored && !nudgeDismissed;
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -33,7 +45,7 @@ export default function ChatbotEnquiry() {
   const [errorMsg, setErrorMsg] = useState('');
 
   const dismissNudge = () => {
-    setShowNudge(false);
+    setNudgeDismissed(true);
     try {
       sessionStorage.setItem(NUDGE_STORAGE_KEY, '1');
     } catch {
@@ -65,16 +77,6 @@ export default function ChatbotEnquiry() {
     };
     window.addEventListener(OPEN_CHATBOT_EVENT, openChatbot);
     return () => window.removeEventListener(OPEN_CHATBOT_EVENT, openChatbot);
-  }, []);
-
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem(NUDGE_STORAGE_KEY)) {
-        setShowNudge(false);
-      }
-    } catch {
-      // keep default visible
-    }
   }, []);
 
   const handleChange = (

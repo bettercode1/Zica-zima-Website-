@@ -24,19 +24,19 @@ const getTimestamp = () => {
 };
 
 export const logger = {
-  success: (message: string, ...args: any[]) => {
+  success: (message: string, ...args: unknown[]) => {
     console.log(`${colors.fg.green}[${getTimestamp()}] ✅ SUCCESS: ${message}${colors.reset}`, ...args);
   },
-  error: (message: string, ...args: any[]) => {
+  error: (message: string, ...args: unknown[]) => {
     console.error(`${colors.fg.red}[${getTimestamp()}] ❌ ERROR: ${message}${colors.reset}`, ...args);
   },
-  info: (message: string, ...args: any[]) => {
+  info: (message: string, ...args: unknown[]) => {
     console.log(`${colors.fg.cyan}[${getTimestamp()}] ℹ️ INFO: ${message}${colors.reset}`, ...args);
   },
-  warn: (message: string, ...args: any[]) => {
+  warn: (message: string, ...args: unknown[]) => {
     console.warn(`${colors.fg.yellow}[${getTimestamp()}] ⚠️ WARN: ${message}${colors.reset}`, ...args);
   },
-  debug: (message: string, ...args: any[]) => {
+  debug: (message: string, ...args: unknown[]) => {
     if (process.env.NODE_ENV === 'development') {
       console.log(`${colors.dim}[${getTimestamp()}] 🔍 DEBUG: ${message}${colors.reset}`, ...args);
     }

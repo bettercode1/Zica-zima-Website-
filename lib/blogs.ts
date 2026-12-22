@@ -836,7 +836,7 @@ export async function getTotalBlogsCount(): Promise<number> {
   return (await getAllBlogs()).length;
 }
 
-export async function getBlogsPaginated(limitCount: number = 15, lastVisible?: any): Promise<{ blogs: BlogData[], lastDoc?: any }> {
+export async function getBlogsPaginated(limitCount: number = 15, lastVisible?: string): Promise<{ blogs: BlogData[], lastDoc?: string }> {
   try {
     const allBlogs = await getAllBlogs();
     const startIdx = lastVisible ? parseInt(lastVisible) : 0;

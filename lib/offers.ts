@@ -1,5 +1,5 @@
 import { db } from "./firebase";
-import { collection, query, where, getDocs, orderBy } from "firebase/firestore";
+import { collection, query, where, getDocs, orderBy, type Timestamp } from "firebase/firestore";
 import { logger } from "./logger";
 
 // Original Offer Interface (Untouched)
@@ -7,7 +7,7 @@ export interface Offer {
   id: string;
   text: string;
   active: boolean;
-  createdAt: any;
+  createdAt: Timestamp;
 }
 
 // NEW Promotional Offer Interface for the top banner
@@ -16,9 +16,9 @@ export interface PromotionalOffer {
   text: string;
   active: boolean;
   priority: number;
-  createdAt: any;
-  startDate?: any;
-  endDate?: any;
+  createdAt: Timestamp;
+  startDate?: Timestamp;
+  endDate?: Timestamp;
 }
 
 // Original Fetcher (Untouched)

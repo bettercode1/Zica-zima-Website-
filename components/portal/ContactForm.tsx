@@ -8,8 +8,6 @@ import { CAMPUS_ADDRESS_LINES, CAMPUS_MAPS_URL } from '@/lib/campus';
 import { ENQUIRY_INTERESTS, mapCourseNameToInterest } from '@/lib/courses';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
-type VerifyDetail = { firebaseSaved: boolean; emailSent: boolean; docId?: string } | null;
-
 function ThankYouModal({ onClose }: { onClose: () => void }) {
   return (
     <motion.div
@@ -82,8 +80,6 @@ export default function ContactForm() {
   const [form, setForm] = useState(getInitialContactForm);
   const [status, setStatus] = useState<Status>('idle');
   const [errorMsg, setErrorMsg] = useState('');
-  const [verifyDetail, setVerifyDetail] = useState<VerifyDetail>(null);
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
@@ -106,14 +102,8 @@ export default function ContactForm() {
       });
 
       if (res.ok) {
-        const data = await res.json();
         trackEnquirySubmit({ course: form.course, source: 'website-contact-form' });
         setStatus('success');
-        setVerifyDetail({
-          firebaseSaved: data.firebaseSaved ?? false,
-          emailSent:     data.emailSent     ?? false,
-          docId: data.results?.firebase?.replace('saved:', '') ?? undefined,
-        });
         setForm(emptyContactForm);
       } else {
         const data = await res.json();

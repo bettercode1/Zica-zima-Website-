@@ -37,11 +37,11 @@ function mapPlacementToAlumniCard(row: CmsPlacement): AlumniEntry {
 
 
 
-const FloatingStar = ({ style }: { style: React.CSSProperties }) => (
+const FloatingStar = ({ style, duration }: { style: React.CSSProperties; duration: number }) => (
   <motion.div
     style={style}
     animate={{ y: [0, -18, 0], opacity: [0.15, 0.45, 0.15], scale: [1, 1.3, 1] }}
-    transition={{ duration: 4 + Math.random() * 4, repeat: Infinity, ease: 'easeInOut' }}
+    transition={{ duration, repeat: Infinity, ease: 'easeInOut' }}
     className="absolute text-orange-400 select-none pointer-events-none"
   >
     ★
@@ -252,7 +252,7 @@ export default function StarAlumni() {
 
       {/* Floating stars */}
       {stars.map((s, i) => (
-        <FloatingStar key={i} style={{ top: s.top, left: s.left, fontSize: s.fontSize }} />
+        <FloatingStar key={i} duration={4 + ((i * 1.7) % 4)} style={{ top: s.top, left: s.left, fontSize: s.fontSize }} />
       ))}
 
       {/* Content */}

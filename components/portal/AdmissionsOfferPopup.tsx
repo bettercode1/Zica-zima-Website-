@@ -108,25 +108,6 @@ export default function AdmissionsOfferPopup() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') handleClose();
-    };
-
-    window.addEventListener('keydown', handleKey);
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKey);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
-
   const dismissFully = useCallback(() => {
     setVisible(false);
     window.setTimeout(() => {
@@ -153,6 +134,24 @@ export default function AdmissionsOfferPopup() {
 
     dismissFully();
   }, [isLastSlide, dismissFully]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') handleClose();
+    };
+
+    window.addEventListener('keydown', handleKey);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [isOpen, handleClose]);
 
   if (!isOpen || !activeSlide) return null;
 

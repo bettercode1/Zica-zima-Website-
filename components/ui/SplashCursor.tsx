@@ -584,7 +584,7 @@ function SplashCursor({
       };
     })();
 
-    let dye: any /* eslint-disable-line @typescript-eslint/no-explicit-any */, velocity: any /* eslint-disable-line @typescript-eslint/no-explicit-any */, divergence: any /* eslint-disable-line @typescript-eslint/no-explicit-any */, curl: any /* eslint-disable-line @typescript-eslint/no-explicit-any */, pressure: any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
+    let dye: any  , velocity: any  , divergence: any  , curl: any  , pressure: any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
 
     const copyProgram = new Program(baseVertexShader, copyShader);
     const clearProgram = new Program(baseVertexShader, clearShader);
@@ -925,7 +925,7 @@ function SplashCursor({
       pointer.color = generateColor();
     }
 
-    function updatePointerMoveData(pointer: any /* eslint-disable-line @typescript-eslint/no-explicit-any */, posX: number, posY: number, color: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
+    function updatePointerMoveData(pointer: any  , posX: number, posY: number, color: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
       pointer.prevTexcoordX = pointer.texcoordX;
       pointer.prevTexcoordY = pointer.texcoordY;
       pointer.texcoordX = posX / canvas!.width;
@@ -1015,12 +1015,6 @@ function SplashCursor({
           break;
       }
       return { r, g, b };
-    }
-
-    function wrap(value: number, min: number, max: number) {
-      const range = max - min;
-      if (range === 0) return min;
-      return ((value - min) % range) + min;
     }
 
     function getResolution(resolution: number) {

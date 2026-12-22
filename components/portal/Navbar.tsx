@@ -5,25 +5,33 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import CardNav from '@/components/ui/CardNav';
-import { PhoneCallIcon } from '@/components/ui/phone-call-icon';
 import { GetInButton } from '@/components/ui/GetInButton';
 import { OPEN_CHATBOT_EVENT } from '@/lib/utils';
 import { SocialIcon } from 'react-social-icons';
 import type { Course } from '@/lib/courses';
+
+function getSectionForPath(pathname: string): string | null {
+  if (pathname === '/') return 'home';
+  if (pathname.startsWith('/blogs')) return 'blogs';
+  if (pathname.startsWith('/gallery')) return 'gallery';
+  if (pathname.startsWith('/about') || pathname.startsWith('/director') || pathname.startsWith('/alumni')) return 'about';
+  if (pathname.startsWith('/courses')) return 'courses';
+  if (pathname.startsWith('/workshop')) return 'workshop';
+  return null;
+}
 
 export default function Navbar() {
   const [isCoursesOpen, setIsCoursesOpen] = useState(false);
   const [hoveredBrand, setHoveredBrand] = useState<'zica' | 'zima' | 'degree' | null>(null);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isValueAdditionOpen, setIsValueAdditionOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
+  const pathname = usePathname();
+  const [activeSection, setActiveSection] = useState(() => getSectionForPath(pathname) ?? 'home');
+  const [prevPathname, setPrevPathname] = useState(pathname);
   const [isScrolled, setIsScrolled] = useState(false);
   const [hoveredSocial, setHoveredSocial] = useState<string | null>(null);
   const [zicaCourses, setZicaCourses] = useState<Pick<Course, 'id' | 'name'>[]>([]);
   const [zimaCourses, setZimaCourses] = useState<Pick<Course, 'id' | 'name'>[]>([]);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const pathname = usePathname();
-
   useEffect(() => {
     let cancelled = false;
 
@@ -148,25 +156,11 @@ export default function Navbar() {
     };
   }, []);
 
-  // Sync active section with pathname for separate pages
-  useEffect(() => {
-    if (pathname === '/') {
-      // Home page is handled by scroll listener, but reset to home initially if at top
-      if (typeof window !== 'undefined' && window.scrollY < 100) {
-        setActiveSection('home');
-      }
-    } else if (pathname.startsWith('/blogs')) {
-      setActiveSection('blogs');
-    } else if (pathname.startsWith('/gallery')) {
-      setActiveSection('gallery');
-    } else if (pathname.startsWith('/about') || pathname.startsWith('/director') || pathname.startsWith('/alumni')) {
-      setActiveSection('about');
-    } else if (pathname.startsWith('/courses')) {
-      setActiveSection('courses');
-    } else if (pathname.startsWith('/workshop')) {
-      setActiveSection('workshop');
-    }
-  }, [pathname]);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    const section = getSectionForPath(pathname);
+    if (section) setActiveSection(section);
+  }
 
   // Close menu when clicking a link
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

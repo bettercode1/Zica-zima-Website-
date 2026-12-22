@@ -59,14 +59,7 @@ function useAfterInteraction(enabled: boolean) {
 export function HeroVideo() {
   const canLoadVideo = typeof window === 'undefined' ? false : shouldLoadHeroVideo();
   const interacted = useAfterInteraction(true);
-  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
-
-  useEffect(() => {
-    if (!interacted || !shouldLoadHeroVideo()) return;
-    setShouldLoadVideo(true);
-  }, [interacted]);
-
-  if (!canLoadVideo || !shouldLoadVideo) return null;
+  if (!canLoadVideo || !interacted) return null;
 
   return (
     <video

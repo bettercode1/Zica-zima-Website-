@@ -53,7 +53,6 @@ const CardNav = ({
   items,
   quickLinks = [],
   className = '',
-  baseColor = '#fff',
   menuColor,
 }: CardNavProps) => {
   const [isExpanded, setIsExpanded] = useState(false);

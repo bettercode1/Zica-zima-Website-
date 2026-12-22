@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, Suspense, useMemo } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -138,15 +137,38 @@ const CourseCardVisual = ({ course, priority = false }: { course: Course, priori
   );
 };
 
+type BrandFilter = 'all' | 'zica' | 'zima';
+
+const BRAND_OPTIONS: readonly BrandFilter[] = ['all', 'zica', 'zima'];
+
+function toBrandFilter(value: string | null): BrandFilter {
+  return value === 'zica' || value === 'zima' ? value : 'all';
+}
+
 function CoursesContent() {
   const searchParams = useSearchParams();
   const brandFilter = searchParams.get('brand');
   
-  const [activeBrand, setActiveBrand] = useState<'all' | 'zica' | 'zima'>(
-    brandFilter === 'zica' ? 'zica' : brandFilter === 'zima' ? 'zima' : 'all'
-  );
-  const [searchQuery, setSearchQuery] = useState('');
+  const [activeBrand, setActiveBrandState] = useState<BrandFilter>(toBrandFilter(brandFilter));
+  const [searchQuery, setSearchQueryState] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [prevBrandFilter, setPrevBrandFilter] = useState(brandFilter);
+
+  if (brandFilter !== prevBrandFilter) {
+    setPrevBrandFilter(brandFilter);
+    setActiveBrandState(toBrandFilter(brandFilter));
+    setCurrentPage(1);
+  }
+
+  const setActiveBrand = (brand: BrandFilter) => {
+    setActiveBrandState(brand);
+    setCurrentPage(1);
+  };
+
+  const setSearchQuery = (query: string) => {
+    setSearchQueryState(query);
+    setCurrentPage(1);
+  };
   const [allCourses, setAllCourses] = useState<Course[]>([...LOCAL_ZICA, ...LOCAL_ZIMA]);
   const itemsPerPage = 16;
 
@@ -161,18 +183,6 @@ function CoursesContent() {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    if (brandFilter === 'zica') setActiveBrand('zica');
-    else if (brandFilter === 'zima') setActiveBrand('zima');
-    else setActiveBrand('all');
-    setCurrentPage(1); // Reset page on brand change
-  }, [brandFilter]);
-
-  // Reset page when search or brand changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, activeBrand]);
 
   const filteredCourses = allCourses.filter(course => {
     const matchesBrand = activeBrand === 'all' || course.category === activeBrand;
@@ -207,10 +217,10 @@ function CoursesContent() {
           <div className="flex flex-col md:flex-row items-center justify-center gap-6 mt-12 max-w-4xl mx-auto">
             {/* Brand Switcher */}
             <div className="inline-flex bg-slate-100 p-1.5 rounded-full border border-slate-200 w-fit shrink-0">
-              {['all', 'zica', 'zima'].map((brand) => (
+              {BRAND_OPTIONS.map((brand) => (
                 <button
                   key={brand}
-                  onClick={() => setActiveBrand(brand as any)}
+                  onClick={() => setActiveBrand(brand)}
                   className={`px-8 py-2.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${
                     activeBrand === brand 
                     ? 'bg-white text-slate-900 shadow-md' 
@@ -362,7 +372,7 @@ function CoursesContent() {
         ) : (
           <div className="text-center py-20 bg-slate-50 rounded-[3rem] border border-dashed border-slate-200">
             <span className="material-symbols-outlined text-5xl text-slate-300 mb-4">search_off</span>
-            <p className="text-slate-500 font-bold">No courses found matching "{searchQuery}"</p>
+            <p className="text-slate-500 font-bold">No courses found matching &ldquo;{searchQuery}&rdquo;</p>
             <button 
               onClick={() => {setSearchQuery(''); setActiveBrand('all');}}
               className="mt-4 text-orange-600 font-black text-xs uppercase tracking-widest hover:underline"

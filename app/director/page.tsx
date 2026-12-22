@@ -87,7 +87,7 @@ export default function DirectorPage() {
               {/* Introduction */}
               <div className="space-y-6 text-slate-700 text-lg md:text-xl leading-relaxed">
                 <p className="font-bold text-slate-900 text-2xl md:text-3xl border-l-4 border-orange-500 pl-6 py-2">
-                  "As the Founder and Director of Bettercode, I bring over two decades of expertise to spearheading consulting in AI, GenAI, Quality Engineering, and Data Engineering."
+                  &ldquo;As the Founder and Director of Bettercode, I bring over two decades of expertise to spearheading consulting in AI, GenAI, Quality Engineering, and Data Engineering.&rdquo;
                 </p>
                 <p>
                   We deliver cutting-edge application development and strategic offshoring solutions, fostering innovation and operational excellence. Our partnerships with Zee Learn for creative and media arts initiatives further amplify our impact.
@@ -104,7 +104,7 @@ export default function DirectorPage() {
                   <div className="space-y-2">
                     <span className="text-orange-400 font-black text-[10px] uppercase tracking-[0.4em]">The Vision</span>
                     <h3 className="text-3xl md:text-4xl font-black font-headline leading-tight italic">
-                      "Not every student is meant to follow the same path..."
+                      &ldquo;Not every student is meant to follow the same path...&rdquo;
                     </h3>
                   </div>
                   <p className="text-slate-300 text-lg leading-relaxed">
@@ -124,7 +124,7 @@ export default function DirectorPage() {
                   <div className="h-[2px] flex-grow bg-slate-100" />
                 </div>
                 <p>
-                  India's Media, Animation, VFX, Gaming, Design, and Digital Arts sectors are growing rapidly, creating millions of jobs and global opportunities. With government support through the <span className="text-orange-600 font-bold">Orange Economy</span>, creative careers are now nationally recognised and prioritised.
+                  India&apos;s Media, Animation, VFX, Gaming, Design, and Digital Arts sectors are growing rapidly, creating millions of jobs and global opportunities. With government support through the <span className="text-orange-600 font-bold">Orange Economy</span>, creative careers are now nationally recognised and prioritised.
                 </p>
                 <p>
                   At ZICAZIMAPCMC, students receive not only core creative training but also complementary AI skills, Personality Development, and Soft-skills training, making them confident and industry-ready. With 20+ years of global industry experience, our leadership brings real-world learning into every classroom.
@@ -137,8 +137,8 @@ export default function DirectorPage() {
                 className="p-10 rounded-[3rem] bg-gradient-to-br from-orange-400 to-rose-500 text-white shadow-xl shadow-orange-500/20"
               >
                 <p className="text-2xl md:text-3xl font-black font-headline leading-tight">
-                  "Because when passion meets skill and opportunity, students don't just find jobs; <br className="hidden md:block" />
-                  <span className="text-slate-900 underline decoration-white decoration-4 underline-offset-8">THEY BUILD FUTURES.</span>"
+                  &ldquo;Because when passion meets skill and opportunity, students don&apos;t just find jobs; <br className="hidden md:block" />
+                  <span className="text-slate-900 underline decoration-white decoration-4 underline-offset-8">THEY BUILD FUTURES.</span>&rdquo;
                 </p>
               </motion.div>
 
