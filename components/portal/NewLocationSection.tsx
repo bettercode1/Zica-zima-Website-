@@ -5,7 +5,20 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { CAMPUS_ADDRESS_FULL, CAMPUS_MAPS_URL } from '@/lib/campus';
-import { getCmsAffiliations } from '@/lib/websiteCms';
+import { fetchCmsItems } from '@/lib/utils';
+import {
+  affiliationPartners as LOCAL_AFFILIATION_PARTNERS,
+  type AffiliationPartner,
+} from '@/lib/siteDefaults';
+
+type CmsAffiliation = {
+  name: string;
+  logoUrl: string;
+  label: string;
+  sublabel: string;
+  labelColor?: string;
+  imageScale?: string;
+};
 
 const HIGHLIGHTS = [
   'Prime PCMC Location',
@@ -15,83 +28,9 @@ const HIGHLIGHTS = [
   'Professional Learning & Innovation Environment',
 ] as const;
 
-type AffiliationPartner = {
-  src: string;
-  alt: string;
-  label: string;
-  sublabel: string;
-  labelColor: string;
-  imageScale?: string;
-};
 
 const SPPU_LOGO = '/image/affilations/Savitribai_Phule_Pune_University_Logo.png';
 
-const LOCAL_AFFILIATION_PARTNERS: AffiliationPartner[] = [
-  {
-    src: '/image/affilations/ZEE_Media.png',
-    alt: 'Zee Media Corporation Limited',
-    label: 'Media Partner',
-    sublabel: 'Zee Media Corporation Limited',
-    labelColor: 'text-violet-700',
-    imageScale: 'scale-[1.15]',
-  },
-  {
-    src: '/image/affilations/Savitribai_Phule_Pune_University_Logo.png',
-    alt: 'Savitribai Phule Pune University',
-    label: 'University Partner',
-    sublabel: 'Savitribai Phule Pune University',
-    labelColor: 'text-amber-600',
-    imageScale: 'scale-[0.95]',
-  },
-  {
-    src: '/image/affilations/Medhavi.png',
-    alt: 'Medhavi Skills University',
-    label: 'University Partner',
-    sublabel: 'Academic Excellence',
-    labelColor: 'text-sky-600',
-    imageScale: '',
-  },
-  {
-    src: '/image/affilations/PA_Inamdar_University.png',
-    alt: 'Dr. P. A. Inamdar University',
-    label: 'University Partner',
-    sublabel: 'Dr. P. A. Inamdar University',
-    labelColor: 'text-blue-700',
-    imageScale: '',
-  },
-  {
-    src: '/image/affilations/Gedu_Logo_Extended_RGB.svg',
-    alt: 'Gedu Global Education',
-    label: 'Education Partner',
-    sublabel: 'Global Education',
-    labelColor: 'text-lime-700',
-    imageScale: '',
-  },
-  {
-    src: '/image/affilations/mkcl.svg',
-    alt: 'MKCL',
-    label: 'Knowledge Partner',
-    sublabel: 'MKCL Certified',
-    labelColor: 'text-orange-600',
-    imageScale: '',
-  },
-  {
-    src: '/image/affilations/skill_india.svg',
-    alt: 'Skill India',
-    label: 'Government Affiliation',
-    sublabel: 'Skill Development',
-    labelColor: 'text-orange-600',
-    imageScale: 'brightness-90 contrast-125',
-  },
-  {
-    src: '/image/affilations/wadhwani.svg',
-    alt: 'Wadhwani Foundation',
-    label: 'Skill Partner',
-    sublabel: 'Wadhwani Foundation',
-    labelColor: 'text-rose-700',
-    imageScale: '',
-  },
-];
 
 const fadeUp = {
   hidden: { opacity: 1, y: 0 },
@@ -253,9 +192,19 @@ export default function NewLocationSection() {
 
   useEffect(() => {
     let cancelled = false;
-    getCmsAffiliations()
+    fetchCmsItems<CmsAffiliation>('website_affiliations')
       .then((rows) => {
-        if (!cancelled && rows.length > 0) setPartners(rows);
+        if (cancelled || rows.length === 0) return;
+        setPartners(
+          rows.map((row) => ({
+            src: row.logoUrl,
+            alt: row.name,
+            label: row.label,
+            sublabel: row.sublabel,
+            labelColor: row.labelColor || 'text-violet-700',
+            imageScale: row.imageScale,
+          }))
+        );
       })
       .catch(() => {});
     return () => {
@@ -348,7 +297,6 @@ export default function NewLocationSection() {
                   fill
                   className="object-cover object-center"
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#141a3b]/50 via-transparent to-transparent pointer-events-none" />
                 <div className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-[10px] sm:text-xs font-bold text-white uppercase tracking-wider">

@@ -1,17 +1,3 @@
-export interface StudioTrack {
-  step: string;
-  title: string;
-  outcome: string;
-  tools: string[];
-  href: string;
-}
-
-export interface CampusStat {
-  value: number;
-  suffix?: string;
-  label: string;
-}
-
 export interface ShowcaseCharacter {
   src: string;
   title: string;
@@ -28,44 +14,6 @@ export interface ShowcaseGame {
   tools: string[];
   alt: string;
 }
-
-export const STUDIO_TRACKS: StudioTrack[] = [
-  {
-    step: '01',
-    title: '3D Animation & Character Art',
-    outcome: 'Sculpt, rig, and animate characters for films, series, and commercials.',
-    tools: ['Maya', 'ZBrush', 'Blender'],
-    href: '/courses?brand=zica',
-  },
-  {
-    step: '02',
-    title: 'VFX & Compositing',
-    outcome: 'Build photorealistic effects, rotoscoping, matchmoving, and CGI shots.',
-    tools: ['Nuke', 'Houdini', 'After Effects'],
-    href: '/courses?brand=zica',
-  },
-  {
-    step: '03',
-    title: 'Game Art & Environments',
-    outcome: 'Design playable worlds, props, lighting, and real-time game assets.',
-    tools: ['Unreal Engine', 'Unity', 'Substance'],
-    href: '/courses?brand=zica',
-  },
-  {
-    step: '04',
-    title: 'Filmmaking & Post-Production',
-    outcome: 'Direct, shoot, edit, and grade cinema-ready stories at the studio.',
-    tools: ['Premiere Pro', 'DaVinci', 'Sound Design'],
-    href: '/courses?brand=zima',
-  },
-];
-
-export const CAMPUS_STATS: CampusStat[] = [
-  { value: 58, label: 'Studio programmes' },
-  { value: 3, label: 'B.Voc degrees' },
-  { value: 25, label: 'Saturday demo seats' },
-  { value: 2, suffix: ' hr', label: 'Free demo class' },
-];
 
 export const CHARACTERS: ShowcaseCharacter[] = [
   {

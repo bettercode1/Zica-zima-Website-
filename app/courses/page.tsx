@@ -11,7 +11,7 @@ import { Breadcrumb } from '@/components/portal/Breadcrumb';
 import { zicaCourses as LOCAL_ZICA, zimaCourses as LOCAL_ZIMA, Course } from '@/lib/courses';
 import { getMergedCourses } from '@/lib/websiteCms';
 import LazyImage from '@/components/ui/LazyImage';
-import { OPEN_CHATBOT_EVENT } from '@/components/portal/ChatbotEnquiry';
+import { OPEN_CHATBOT_EVENT } from '@/lib/utils';
 import { getCourseBrochureFileName, getCourseBrochureHref } from '@/lib/brochures';
 
 const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false });

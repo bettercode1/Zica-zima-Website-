@@ -3,14 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import LazyImage from '@/components/ui/LazyImage';
-import { OPEN_CHATBOT_EVENT } from '@/components/portal/ChatbotEnquiry';
-import { zicaCourses, zimaCourses, type Course } from '@/lib/courses';
-import { getMergedCourses } from '@/lib/websiteCms';
+import { OPEN_CHATBOT_EVENT, fetchCmsItems } from '@/lib/utils';
 import { getCourseBrochureFileName, getCourseBrochureHref } from '@/lib/brochures';
 
 type GroupId = 'zica' | 'zima' | 'modular' | 'degree';
 
-type ExplorerCard = {
+export type ExplorerCard = {
   id: string;
   name: string;
   description: string;
@@ -18,6 +16,21 @@ type ExplorerCard = {
   image?: string;
   duration?: string;
 };
+
+type CmsCourseCard = {
+  id: string;
+  slug?: string;
+  name: string;
+  duration?: string;
+  description?: string;
+  category?: 'zica' | 'zima';
+  imageUrl?: string;
+};
+
+interface CourseExplorerProps {
+  initialZica: ExplorerCard[];
+  initialZima: ExplorerCard[];
+}
 
 const GROUPS: { id: GroupId; label: string }[] = [
   { id: 'zica', label: 'ZICA Courses' },
@@ -57,46 +70,74 @@ const DEGREE_CARDS: ExplorerCard[] = [
   },
 ];
 
-function toCard(course: Course): ExplorerCard {
-  return {
-    id: course.id,
-    name: course.name,
-    description: course.description,
-    href: `/courses/${course.id}/`,
-    image: course.image,
-    duration: course.duration,
-  };
-}
-
 function openEnquiry(course?: string) {
   window.dispatchEvent(new CustomEvent(OPEN_CHATBOT_EVENT, { detail: { course } }));
 }
 
-export default function CourseExplorer() {
+function mergeCmsCards(localCards: ExplorerCard[], rows: CmsCourseCard[], category: 'zica' | 'zima') {
+  const localById = new Map(localCards.map((card) => [card.id, card] as const));
+  const merged: ExplorerCard[] = [];
+  const seen = new Set<string>();
+
+  for (const row of rows) {
+    if (row.category && row.category !== category) continue;
+    const id = row.slug || row.id;
+    const local = localById.get(id);
+    merged.push({
+      id,
+      name: row.name || local?.name || id,
+      description: row.description || local?.description || '',
+      href: local?.href || `/courses/${id}/`,
+      image: row.imageUrl || local?.image,
+      duration: row.duration || local?.duration,
+    });
+    seen.add(id);
+  }
+
+  for (const card of localCards) {
+    if (!seen.has(card.id)) merged.push(card);
+  }
+
+  return merged;
+}
+
+export default function CourseExplorer({ initialZica, initialZima }: CourseExplorerProps) {
   const [group, setGroup] = useState<GroupId>('zica');
   const [activeId, setActiveId] = useState<string>('all');
-  const [zicaList, setZicaList] = useState(zicaCourses);
-  const [zimaList, setZimaList] = useState(zimaCourses);
+  const [zicaList, setZicaList] = useState(initialZica);
+  const [zimaList, setZimaList] = useState(initialZima);
 
   useEffect(() => {
     let cancelled = false;
-    getMergedCourses()
-      .then(({ zica, zima }) => {
-        if (cancelled) return;
-        setZicaList(zica);
-        setZimaList(zima);
-      })
-      .catch(() => {});
+
+    const loadCmsCourses = async () => {
+      const rows = await fetchCmsItems<CmsCourseCard>('website_courses');
+      if (cancelled || rows.length === 0) return;
+      setZicaList(mergeCmsCards(initialZica, rows, 'zica'));
+      setZimaList(mergeCmsCards(initialZima, rows, 'zima'));
+    };
+
+    const idleCallback = window.requestIdleCallback;
+    if (typeof idleCallback === 'function') {
+      idleCallback(() => {
+        void loadCmsCourses();
+      }, { timeout: 4000 });
+    } else {
+      window.setTimeout(() => {
+        void loadCmsCourses();
+      }, 1500);
+    }
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialZica, initialZima]);
 
   const cards = useMemo(() => {
     if (group === 'degree') return DEGREE_CARDS;
-    if (group === 'zima') return zimaList.map(toCard);
-    if (group === 'modular') return zicaList.filter((course) => MODULAR_IDS.has(course.id)).map(toCard);
-    return zicaList.filter((course) => !MODULAR_IDS.has(course.id)).map(toCard);
+    if (group === 'zima') return zimaList;
+    if (group === 'modular') return zicaList.filter((course) => MODULAR_IDS.has(course.id));
+    return zicaList.filter((course) => !MODULAR_IDS.has(course.id));
   }, [group, zicaList, zimaList]);
 
   const visible = activeId === 'all' ? cards.slice(0, 6) : cards.filter((card) => card.id === activeId);
@@ -179,7 +220,14 @@ export default function CourseExplorer() {
               <article key={card.id} className="flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
                 <div className="relative aspect-[16/10] bg-slate-100">
                   {card.image ? (
-                    <LazyImage src={card.image} alt={card.name} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+                    <LazyImage
+                      src={card.image}
+                      alt={card.name}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1280px) 45vw, 280px"
+                      quality={60}
+                    />
                   ) : null}
                 </div>
                 <div className="flex flex-1 flex-col p-5">

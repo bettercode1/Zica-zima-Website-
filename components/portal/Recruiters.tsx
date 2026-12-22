@@ -2,38 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
-import { getCmsRecruiters } from '@/lib/websiteCms';
+import { fetchCmsItems } from '@/lib/utils';
+import { recruiterLogos as LOCAL_RECRUITERS } from '@/lib/siteDefaults';
 
-const LOCAL_RECRUITERS = [
-  '/image/Our Recruter/slogo1.png',
-  '/image/Our Recruter/slogo2.png',
-  '/image/Our Recruter/slogo3.jpg',
-  '/image/Our Recruter/slogo4.png',
-  '/image/Our Recruter/slogo5.png',
-  '/image/Our Recruter/slogo6.jpg',
-  '/image/Our Recruter/slogo7.png',
-  '/image/Our Recruter/slogo8.jpg',
-  '/image/Our Recruter/slogo9.jpg',
-  '/image/Our Recruter/slogo10.png',
-  '/image/Our Recruter/slogo11.jpg',
-  '/image/Our Recruter/slogo12.jpg',
-  '/image/Our Recruter/slogo13.png',
-  '/image/Our Recruter/slogo14.png',
-  '/image/Our Recruter/slogo15.jpg',
-  '/image/Our Recruter/slogo16.jpg',
-  '/image/Our Recruter/slogo17.png',
-  '/image/Our Recruter/slogo18.png',
-  '/image/Our Recruter/slogo19.png',
-];
+type CmsRecruiter = {
+  logoUrl?: string;
+};
+
 
 export default function Recruiters({ compact = false }: { compact?: boolean }) {
   const [recruiters, setRecruiters] = useState<string[]>(LOCAL_RECRUITERS);
 
   useEffect(() => {
     let cancelled = false;
-    getCmsRecruiters()
-      .then((logos) => {
+    fetchCmsItems<CmsRecruiter>('website_recruiters')
+      .then((rows) => {
+        const logos = rows.map((row) => row.logoUrl).filter((logo): logo is string => Boolean(logo));
         if (!cancelled && logos.length > 0) setRecruiters(logos);
       })
       .catch(() => {});
@@ -57,16 +41,7 @@ export default function Recruiters({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div className="relative flex overflow-x-hidden group">
-        <motion.div
-          className="flex whitespace-nowrap animate-marquee py-4"
-          initial={{ x: 0 }}
-          animate={{ x: '-50%' }}
-          transition={{
-            duration: 40,
-            repeat: Infinity,
-            ease: 'linear',
-          }}
-        >
+        <div className="recruiters-marquee flex w-max whitespace-nowrap py-4">
           {doubledRecruiters.map((logo, index) => (
             <div
               key={`${logo}-${index}`}
@@ -85,23 +60,18 @@ export default function Recruiters({ compact = false }: { compact?: boolean }) {
               </div>
             </div>
           ))}
-        </motion.div>
+        </div>
       </div>
 
       {compact ? null : <div className="mt-12 bg-slate-900 py-3 relative overflow-hidden">
-        <motion.div
-          initial={{ x: '100%' }}
-          animate={{ x: '-100%' }}
-          transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
-          className="whitespace-nowrap flex items-center gap-8"
-        >
+        <div className="recruiters-marquee flex w-max items-center gap-8 whitespace-nowrap">
           {[...Array(5)].map((_, i) => (
             <span key={i} className="text-white font-bold text-xs uppercase tracking-widest flex items-center gap-4">
               <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
               Placement Guidance • Studio Partners • Industry Mentors • Portfolio Reviews • Career Support
             </span>
           ))}
-        </motion.div>
+        </div>
       </div>}
     </section>
   );

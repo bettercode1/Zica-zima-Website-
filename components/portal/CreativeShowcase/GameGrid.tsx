@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { GAMES } from './data';
 
 const LAYOUT_CLASSES = [
@@ -21,12 +20,8 @@ export default function GameGrid() {
 
       <div className="mt-6 grid auto-rows-[220px] grid-cols-1 gap-4 sm:grid-cols-2 md:auto-rows-[200px] md:grid-cols-4">
         {GAMES.map((game, index) => (
-          <motion.figure
+          <figure
             key={game.src}
-            initial={{ opacity: 0, y: 30, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.55, delay: index * 0.07 }}
             className={`group relative overflow-hidden rounded-3xl border border-white/10 bg-slate-900 ${LAYOUT_CLASSES[index] ?? ''}`}
           >
             <Image
@@ -34,7 +29,7 @@ export default function GameGrid() {
               alt={game.alt}
               fill
               sizes={index === 0 ? '(max-width: 768px) 100vw, 50vw' : '(max-width: 768px) 100vw, 25vw'}
-              quality={75}
+              quality={60}
               className="object-cover transition duration-700 group-hover:scale-110"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/30 to-transparent transition-opacity duration-500 group-hover:from-slate-950" />
@@ -58,7 +53,7 @@ export default function GameGrid() {
                 </div>
               </div>
             </figcaption>
-          </motion.figure>
+          </figure>
         ))}
       </div>
     </div>

@@ -6,7 +6,8 @@ import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import Navbar from "@/components/portal/Navbar";
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
-import { alumniData, AlumniCard, type AlumniEntry } from "@/components/portal/StarAlumni";
+import { AlumniCard } from "@/components/portal/StarAlumni";
+import { alumniData, type AlumniEntry } from '@/lib/siteDefaults';
 import { getCmsPlacements, mapPlacementToAlumniCard } from '@/lib/websiteCms';
 
 const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false });

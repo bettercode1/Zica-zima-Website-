@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { OPEN_CHATBOT_EVENT } from '@/components/portal/ChatbotEnquiry';
+import { OPEN_CHATBOT_EVENT } from '@/lib/utils';
 
 const STORAGE_KEY = 'zicazimapcmc:offer-popup:dismissed-v2';
 

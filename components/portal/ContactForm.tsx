@@ -5,13 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { trackEnquirySubmit } from '@/components/analytics/GoogleAnalytics';
 import { SocialIcon } from 'react-social-icons';
 import { CAMPUS_ADDRESS_LINES, CAMPUS_MAPS_URL } from '@/lib/campus';
-import {
-  getEnquiryCourseGroups,
-  resolveEnquiryCourse,
-  type EnquiryBrand,
-  type EnquiryCourseGroups,
-} from '@/lib/courses';
-import { getMergedCourses } from '@/lib/websiteCms';
+import type { EnquiryBrand, EnquiryCourseGroups } from '@/lib/courses';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 type VerifyDetail = { firebaseSaved: boolean; emailSent: boolean; docId?: string } | null;
@@ -65,7 +59,12 @@ function ThankYouModal({ onClose }: { onClose: () => void }) {
 }
 
 export default function ContactForm() {
-  const [courseGroups, setCourseGroups] = useState<EnquiryCourseGroups>(() => getEnquiryCourseGroups());
+  const [courseGroups, setCourseGroups] = useState<EnquiryCourseGroups>({
+    ZICA: [],
+    ZIMA: [],
+    MODULAR: [],
+    DEGREE: [],
+  });
   const [selectedBrand, setSelectedBrand] = useState<EnquiryBrand | ''>('');
   const [form, setForm] = useState({
     name: '',
@@ -82,11 +81,17 @@ export default function ContactForm() {
 
   useEffect(() => {
     let cancelled = false;
-    getMergedCourses()
-      .then(({ zica, zima }) => {
-        if (!cancelled) setCourseGroups(getEnquiryCourseGroups(zica, zima));
-      })
-      .catch(() => {});
+    const loadCourseGroups = async () => {
+      try {
+        const { getEnquiryCourseGroups } = await import('@/lib/courses');
+        if (cancelled) return;
+        setCourseGroups(getEnquiryCourseGroups());
+      } catch {
+        // Keep the local course list if CMS is unavailable.
+      }
+    };
+
+    void loadCourseGroups();
     return () => {
       cancelled = true;
     };
@@ -97,7 +102,17 @@ export default function ContactForm() {
     const courseParam = new URLSearchParams(window.location.search).get('course');
     if (!courseParam) return;
 
-    const match = resolveEnquiryCourse(courseParam, courseGroups);
+    const brands: EnquiryBrand[] = ['ZICA', 'ZIMA', 'MODULAR', 'DEGREE'];
+    let match: { brand: EnquiryBrand; course: string } | null = null;
+    for (const brand of brands) {
+      const found = courseGroups[brand].find(
+        (course) => course.toLowerCase() === courseParam.toLowerCase()
+      );
+      if (found) {
+        match = { brand, course: found };
+        break;
+      }
+    }
     const interestMessage = `I am interested in ${courseParam}`;
     if (match) {
       urlCourseApplied.current = true;

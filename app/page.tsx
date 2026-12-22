@@ -1,28 +1,33 @@
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import BlogSection from '@/components/portal/BlogSection';
-import CourseExplorer from '@/components/portal/CourseExplorer';
-import FaqSection from '@/components/portal/FaqSection';
+import Hero from '@/components/portal/Hero';
+import Navbar from '@/components/portal/Navbar';
+import Programs from '@/components/portal/Programs';
+import Recruiters from '@/components/portal/Recruiters';
+import {
+  DeferredAboutSection,
+  DeferredContactForm,
+  DeferredCourseExplorer,
+  DeferredCreativeShowcase,
+  DeferredFaqSection,
+  DeferredFooter,
+  DeferredIndustryAndWhyUs,
+  DeferredNewLocationSection,
+  DeferredPlacementStories,
+} from '@/components/portal/DeferredHomeSections';
+import { zicaCourses, zimaCourses, type Course } from '@/lib/courses';
+import type { ExplorerCard } from '@/components/portal/CourseExplorer';
 
-const Navbar = dynamic(() => import("@/components/portal/Navbar"), {
-  loading: () => <div className="h-16 md:h-24 bg-white/80 animate-pulse" />,
-});
-const Hero = dynamic(() => import("@/components/portal/Hero"));
-const Footer = dynamic(() => import("@/components/portal/Footer"));
-
-const IndustryPerspective = dynamic(() => import("@/components/portal/IndustryPerspective"));
-const WhyUs = dynamic(() => import("@/components/portal/WhyUs"));
-const Programs = dynamic(() => import("@/components/portal/Programs"));
-const Testimonials = dynamic(() => import("@/components/portal/Testimonials"));
-const StarAlumni = dynamic(() => import("@/components/portal/StarAlumni"));
-const Recruiters = dynamic(() => import("@/components/portal/Recruiters"));
-const CreativeShowcase = dynamic(() => import("@/components/portal/CreativeShowcase/index"));
-const NewLocationSection = dynamic(() => import("@/components/portal/NewLocationSection"));
-const AboutSection = dynamic(() => import("@/components/portal/AboutSection"));
-
-const ContactForm = dynamic(() => import("@/components/portal/ContactForm"), { 
-  loading: () => <div className="h-96 animate-pulse bg-slate-100 rounded-3xl" />
-});
+function toExplorerCard(course: Course): ExplorerCard {
+  return {
+    id: course.id,
+    name: course.name,
+    description: course.description,
+    href: `/courses/${course.id}/`,
+    image: course.image,
+    duration: course.duration,
+  };
+}
 
 const TRAINING_MODES = [
   {
@@ -51,9 +56,12 @@ export default function Page() {
       <Navbar />
       <div id="home"><Hero /></div>
       <Recruiters compact />
-      <CreativeShowcase />
+      <DeferredCreativeShowcase />
       <div id="courses">
-        <CourseExplorer />
+        <DeferredCourseExplorer
+          initialZica={zicaCourses.map(toExplorerCard)}
+          initialZima={zimaCourses.map(toExplorerCard)}
+        />
       </div>
       <section className="px-4 sm:px-8 lg:px-24 py-8">
         <div className="max-w-6xl mx-auto rounded-3xl bg-slate-950 text-white px-6 py-8 md:px-10 md:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
@@ -93,18 +101,17 @@ export default function Page() {
           </div>
         </div>
       </section>
-      <NewLocationSection />
-      <AboutSection />
-      <div id="about"><IndustryPerspective /><WhyUs /></div>
+      <DeferredNewLocationSection />
+      <DeferredAboutSection />
+      <div id="about"><DeferredIndustryAndWhyUs /></div>
       <Programs />
       <div id="placement" className="scroll-mt-28">
-        <Testimonials />
-        <StarAlumni />
+        <DeferredPlacementStories />
       </div>
-      <FaqSection />
+      <DeferredFaqSection />
       <BlogSection />
-      <div id="admissions"><ContactForm /></div>
-      <Footer />
+      <div id="admissions"><DeferredContactForm /></div>
+      <DeferredFooter />
     </main>
   );
 }

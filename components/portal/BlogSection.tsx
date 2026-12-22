@@ -44,7 +44,7 @@ const BlogCard = ({
         ) : null}
         <p className={styles.cardBody}>{desc}</p>
         <Link href={link} className={styles.button}>
-          Learn More
+          Read {title}
         </Link>
       </div>
     </div>

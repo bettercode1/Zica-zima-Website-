@@ -4,84 +4,37 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { getCmsPlacements, mapPlacementToAlumniCard } from '@/lib/websiteCms';
+import { fetchCmsItems } from '@/lib/utils';
+import { alumniData, type AlumniEntry } from '@/lib/siteDefaults';
 
-export type AlumniEntry = {
-  name: string;
-  title: string;
-  image: string;
-  link: string;
+type CmsPlacement = {
+  studentName: string;
+  photoUrl: string;
+  company: string;
+  role: string;
+  course: string;
+  year: string;
+  link?: string;
   secondaryLink?: string;
-  details: string;
+  details?: string;
+  featured?: boolean;
 };
 
-export const alumniData: AlumniEntry[] = [
-  {
-    name: "Shravni Sahay",
-    title: "Actress",
-    image: "/image/Star Alumni/Shravani Sahay.png",
-    link: "https://www.imdb.com/name/nm8853149/",
-    details: "Award-winning actress with notable roles across film & television."
-  },
-  {
-    name: "Rohit Makwana",
-    title: "Film Editor",
-    image: "/image/Star Alumni/Rohit Makwana.jpeg",
-    link: "https://www.imdb.com/name/nm7046574/",
-    details: "Known for Saiyaara, Aashiqui and The Villain."
-  },
-  {
-    name: "Tanuuj Shrivastava",
-    title: "Chief AD",
-    image: "/image/Star Alumni/Tanuuj Shrivastava.jpeg",
-    link: "https://www.imdb.com/name/nm10430781/",
-    details: "Known for Bhool Bhulaiyaa 2, Pagalpanti and Bhool Bhulaiyaa 3."
-  },
-  {
-    name: "Sujay Pawar",
-    title: "DOP · AD Film",
-    image: "/image/Star Alumni/Sujay Pawar.png",
-    link: "https://vimeo.com/dopsujaypawar",
-    secondaryLink: "https://www.youtube.com/playlist?list=PLZpWegUIqz5CUNFvGxuDyrrW4XOw8fMhR",
-    details: "Cinematographer & Director of Photography with an acclaimed portfolio."
-  },
-  {
-    name: "Shahnawaz Mosani",
-    title: "AD Film Editor",
-    image: "/image/Star Alumni/shahnawaz-mosani.jpeg",
-    link: "https://www.imdb.com/name/nm5305933/",
-    secondaryLink: "https://vimeo.com/user16506706",
-    details: "Acclaimed ad film editor known for high-impact commercial work."
-  },
-  {
-    name: "Khanjan Kishore Nath",
-    title: "Director · Writer · Producer",
-    image: "/image/Star Alumni/Khanjan Kishor Nath.png",
-    link: "https://www.imdb.com/name/nm8534005/",
-    details: "National Award winner — Rajat Kamal at 68th National Film Awards 2021 for Best Short Fiction \"Kachichinithu\"."
-  },
-  {
-    name: "Omkar Kharat",
-    title: "Director · Cinematographer · Editor",
-    image: "/image/Star Alumni/Omkar Kharat.jpg",
-    link: "https://www.imdb.com/name/nm14485749/",
-    details: "Known for The Life Journey of a Forest Jewel, Naad and Gandhada Gudi."
-  },
-  {
-    name: "Jayesh Malkapure",
-    title: "VFX Supervisor",
-    image: "/image/Star Alumni/Jayesh Malkapure.jpeg",
-    link: "https://www.imdb.com/name/nm9753105/",
-    details: "Founder & VFX Supervisor at WOT Studios."
-  },
-  {
-    name: "Rohan Kantak",
-    title: "Editor · Cinematographer",
-    image: "/image/Star Alumni/Rohan Kantak.jpeg",
-    link: "https://www.imdb.com/name/nm7605337/",
-    details: "Founder & Creative Head of QRAZI Studio."
-  },
-];
+function mapPlacementToAlumniCard(row: CmsPlacement): AlumniEntry {
+  return {
+    name: row.studentName,
+    title: [row.role, row.company].filter(Boolean).join(' · ') || row.company,
+    image: row.photoUrl,
+    link: row.link || '#',
+    secondaryLink: row.secondaryLink,
+    details:
+      row.details ||
+      [row.course, row.year].filter(Boolean).join(' · ') ||
+      `${row.role} at ${row.company}`,
+  };
+}
+
+
 
 
 const FloatingStar = ({ style }: { style: React.CSSProperties }) => (
@@ -244,7 +197,7 @@ export default function StarAlumni() {
 
   useEffect(() => {
     let cancelled = false;
-    getCmsPlacements()
+    fetchCmsItems<CmsPlacement>('website_placements')
       .then((rows) => {
         if (cancelled || rows.length === 0) return;
         const featured = rows.filter((r) => r.featured);

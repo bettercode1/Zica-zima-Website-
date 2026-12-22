@@ -3,17 +3,12 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { trackEnquirySubmit } from '@/components/analytics/GoogleAnalytics';
-import {
-  getEnquiryCourseGroups,
-  resolveEnquiryCourse,
-  type EnquiryBrand,
-  type EnquiryCourseGroups,
-} from '@/lib/courses';
-import { getMergedCourses } from '@/lib/websiteCms';
+import type { EnquiryBrand, EnquiryCourseGroups } from '@/lib/courses';
+import { OPEN_CHATBOT_EVENT } from '@/lib/utils';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
-export const OPEN_CHATBOT_EVENT = 'zicazimapcmc:open-chatbot';
+export { OPEN_CHATBOT_EVENT };
 
 const WHATSAPP_URL =
   'https://wa.me/919028757041?text=Need%20to%20Know%20More%20about%20Courses';
@@ -26,7 +21,13 @@ const fieldClass =
 export default function ChatbotEnquiry() {
   const [open, setOpen] = useState(false);
   const [showNudge, setShowNudge] = useState(true);
-  const [courseGroups, setCourseGroups] = useState<EnquiryCourseGroups>(() => getEnquiryCourseGroups());
+  const [courseGroups, setCourseGroups] = useState<EnquiryCourseGroups>({
+    ZICA: [],
+    ZIMA: [],
+    MODULAR: [],
+    DEGREE: [],
+  });
+  const [pendingCourse, setPendingCourse] = useState('');
   const [selectedBrand, setSelectedBrand] = useState<EnquiryBrand | ''>('');
   const [form, setForm] = useState({
     name: '',
@@ -48,16 +49,31 @@ export default function ChatbotEnquiry() {
   };
 
   useEffect(() => {
+    if (!open) return;
     let cancelled = false;
-    getMergedCourses()
-      .then(({ zica, zima }) => {
-        if (!cancelled) setCourseGroups(getEnquiryCourseGroups(zica, zima));
-      })
-      .catch(() => {});
+
+    const loadCourses = async () => {
+      try {
+        const [{ getEnquiryCourseGroups }, { getMergedCourses }] = await Promise.all([
+          import('@/lib/courses'),
+          import('@/lib/websiteCms'),
+        ]);
+        if (cancelled) return;
+        setCourseGroups(getEnquiryCourseGroups());
+        const merged = await getMergedCourses();
+        if (cancelled) return;
+        setCourseGroups(getEnquiryCourseGroups(merged.zica, merged.zima));
+      } catch {
+        const { getEnquiryCourseGroups } = await import('@/lib/courses');
+        if (!cancelled) setCourseGroups(getEnquiryCourseGroups());
+      }
+    };
+
+    void loadCourses();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     const openChatbot = (event: Event) => {
@@ -66,27 +82,15 @@ export default function ChatbotEnquiry() {
           ? event.detail.course
           : '';
       if (courseName) {
-        const match = resolveEnquiryCourse(courseName, courseGroups);
         const interestMessage = `I am interested in ${courseName}`;
-        if (match) {
-          setSelectedBrand(match.brand);
-          setForm((prev) => ({
-            ...prev,
-            course: match.course,
-            message:
-              !prev.message || prev.message.startsWith('I am interested in ')
-                ? interestMessage
-                : prev.message,
-          }));
-        } else {
-          setForm((prev) => ({
-            ...prev,
-            message:
-              !prev.message || prev.message.startsWith('I am interested in ')
-                ? interestMessage
-                : prev.message,
-          }));
-        }
+        setPendingCourse(courseName);
+        setForm((prev) => ({
+          ...prev,
+          message:
+            !prev.message || prev.message.startsWith('I am interested in ')
+              ? interestMessage
+              : prev.message,
+        }));
       }
       setOpen(true);
       setStatus('idle');
@@ -95,7 +99,23 @@ export default function ChatbotEnquiry() {
     };
     window.addEventListener(OPEN_CHATBOT_EVENT, openChatbot);
     return () => window.removeEventListener(OPEN_CHATBOT_EVENT, openChatbot);
-  }, [courseGroups]);
+  }, []);
+
+  useEffect(() => {
+    if (!pendingCourse) return;
+    const brands: EnquiryBrand[] = ['ZICA', 'ZIMA', 'MODULAR', 'DEGREE'];
+    for (const brand of brands) {
+      const match = courseGroups[brand].find(
+        (course) => course.toLowerCase() === pendingCourse.toLowerCase()
+      );
+      if (match) {
+        setSelectedBrand(brand);
+        setForm((prev) => ({ ...prev, course: match }));
+        setPendingCourse('');
+        return;
+      }
+    }
+  }, [courseGroups, pendingCourse]);
 
   useEffect(() => {
     try {

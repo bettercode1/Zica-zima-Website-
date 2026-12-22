@@ -4,7 +4,9 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { testimonials as LOCAL_TESTIMONIALS, type Testimonial } from '@/lib/testimonials';
-import { getCmsTestimonials } from '@/lib/websiteCms';
+import { fetchCmsItems } from '@/lib/utils';
+
+type CmsTestimonial = Testimonial & { id?: string };
 
 const StarIcon = () => (
   <svg className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500 fill-current" viewBox="0 0 20 20">
@@ -18,10 +20,13 @@ export default function Testimonials() {
 
   useEffect(() => {
     let cancelled = false;
-    getCmsTestimonials()
+    fetchCmsItems<CmsTestimonial>('website_testimonials')
       .then((rows) => {
-        if (!cancelled && rows.length > 0) {
-          setItems(rows);
+        const mapped = rows
+          .filter((row) => row.quote && row.name)
+          .map(({ quote, name, designation, src }) => ({ quote, name, designation, src }));
+        if (!cancelled && mapped.length > 0) {
+          setItems(mapped);
           setCurrentIndex(0);
         }
       })

@@ -1,8 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import IndustryStats from './IndustryStats';
 import CharacterMarquee from './CharacterMarquee';
 import GameGrid from './GameGrid';
 
@@ -16,13 +14,7 @@ export default function CreativeShowcase() {
       <div className="pointer-events-none absolute -right-32 bottom-20 h-96 w-96 rounded-full bg-fuchsia-600/15 blur-[140px]" />
 
       <div className="relative mx-auto max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-3xl text-center"
-        >
+        <div className="mx-auto max-w-3xl text-center">
           <p className="text-[10px] font-black uppercase tracking-[0.35em] text-orange-400 md:text-xs">
             Studio training at ZICA ZIMA PCMC
           </p>
@@ -35,9 +27,8 @@ export default function CreativeShowcase() {
           <p className="mt-4 text-sm font-medium leading-relaxed text-slate-300 md:text-base">
             From 3D characters and VFX shots to playable game worlds — train hands-on with the same software studios use.
           </p>
-        </motion.div>
+        </div>
 
-        <IndustryStats />
         <CharacterMarquee />
         <GameGrid />
 

@@ -203,6 +203,8 @@ export async function getCmsAffiliations(): Promise<
 }
 
 function cmsToCourse(row: CmsCourse, local?: Course): Course {
+  // An unchanged card image must not replace the course's separate hero background.
+  const imageChanged = Boolean(row.imageUrl) && row.imageUrl !== local?.image;
   return {
     id: row.slug || row.id,
     name: row.name,
@@ -212,7 +214,9 @@ function cmsToCourse(row: CmsCourse, local?: Course): Course {
     icon: row.icon || local?.icon || "animation",
     color: row.color || local?.color || "from-blue-400 to-indigo-600",
     image: row.imageUrl || local?.image,
-    backgroundImage: row.imageUrl || local?.backgroundImage || local?.image,
+    backgroundImage: imageChanged
+      ? row.imageUrl
+      : local?.backgroundImage || row.imageUrl || local?.image,
     curriculum: local?.curriculum,
     studentProfile: local?.studentProfile,
     breakingNews: local?.breakingNews,

@@ -21,7 +21,9 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const isMobileViewport = window.matchMedia('(max-width: 767px)').matches;
+    if (prefersReducedMotion || isCoarsePointer || isMobileViewport) return;
 
     scheduleIdle(() => setEnabled(true));
   }, []);

@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { SocialIcon } from 'react-social-icons';
 import Link from 'next/link';
 import { GetInButton } from '@/components/ui/GetInButton';
-import { OPEN_CHATBOT_EVENT } from '@/components/portal/ChatbotEnquiry';
+import { OPEN_CHATBOT_EVENT } from '@/lib/utils';
 import './CardNav.css';
 
 interface NavLink {
@@ -131,7 +131,6 @@ const CardNav = ({
                   fill
                   sizes="(max-width: 475px) 80px, 200px"
                   className="object-contain object-left"
-                  priority
                 />
               </div>
             </div>

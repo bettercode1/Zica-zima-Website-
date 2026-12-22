@@ -3,12 +3,13 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google"
 
 import "./globals.css"
 import { cn } from "@/lib/utils";
-import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics"
-import { GoogleTagManagerBody, GoogleTagManagerHead } from "@/components/analytics/GoogleTagManager"
+import { DeferredAnalytics } from "@/components/analytics/DeferredAnalytics"
+import { GoogleTagManagerBody } from "@/components/analytics/GoogleTagManager"
 import { ClientShell } from "@/components/layout/ClientShell"
+import { MaterialSymbolsFont } from "@/components/ui/MaterialSymbolsFont"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans', display: 'swap'})
-const plusJakarta = Plus_Jakarta_Sans({subsets:['latin'],variable:'--font-headline', display: 'swap'})
+const inter = Inter({subsets:['latin'],variable:'--font-sans', display: 'swap', adjustFontFallback: true})
+const plusJakarta = Plus_Jakarta_Sans({subsets:['latin'],variable:'--font-headline', display: 'swap', adjustFontFallback: true})
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.zicazimapcmc.com'),
@@ -37,10 +38,7 @@ export default function RootLayout({
       className={cn("antialiased scroll-smooth", inter.variable, plusJakarta.variable)}
     >
       <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
-        />
+        <MaterialSymbolsFont />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -62,8 +60,7 @@ export default function RootLayout({
             }),
           }}
         />
-        <GoogleAnalytics />
-        <GoogleTagManagerHead />
+        <DeferredAnalytics />
       </head>
       <body suppressHydrationWarning>
         <GoogleTagManagerBody />

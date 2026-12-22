@@ -9,29 +9,11 @@ import Link from 'next/link';
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
 import { testimonials as LOCAL_TESTIMONIALS, type Testimonial } from '@/lib/testimonials';
 import { getCmsGalleryItems, getCmsTestimonials, type CmsGalleryItem } from '@/lib/websiteCms';
+import { galleryItems, type GalleryImageItem, type GalleryItem } from '@/lib/siteDefaults';
 
 const tabs = ['All', 'Student works', 'Events', 'Campus', 'Alumni', 'Testimony'] as const;
 type Tab = (typeof tabs)[number];
 
-type GalleryCategory = Exclude<(typeof tabs)[number], 'All' | 'Testimony'>;
-
-type GalleryImageItem = {
-  id: string | number;
-  type: 'image';
-  category: GalleryCategory;
-  src: string;
-  title: string;
-};
-
-type GalleryYoutubeItem = {
-  id: string | number;
-  type: 'youtube';
-  category: GalleryCategory;
-  youtubeId: string;
-  title: string;
-};
-
-type GalleryItem = GalleryImageItem | GalleryYoutubeItem;
 
 function getYoutubeEmbedUrl(youtubeId: string) {
   const params = new URLSearchParams({
@@ -47,52 +29,6 @@ function getYoutubeEmbedUrl(youtubeId: string) {
   return `https://www.youtube.com/embed/${youtubeId}?${params.toString()}`;
 }
 
-const galleryItems: GalleryItem[] = [
-  { id: 1, type: 'image', category: 'Student works', src: '/image/studentwork/00.png', title: 'Character Art' },
-  { id: 2, type: 'image', category: 'Student works', src: '/image/studentwork/005.jpg', title: '3D Visualization' },
-  { id: 3, type: 'image', category: 'Student works', src: '/image/studentwork/011.jpg', title: 'Digital Painting' },
-  { id: 4, type: 'image', category: 'Student works', src: '/image/studentwork/02.jpg', title: 'Concept Art' },
-  { id: 5, type: 'image', category: 'Student works', src: '/image/studentwork/03.jpg', title: 'VFX Scene' },
-  { id: 6, type: 'image', category: 'Student works', src: '/image/studentwork/04.jpg', title: 'Motion Graphics' },
-  { id: 7, type: 'image', category: 'Student works', src: '/image/studentwork/1.jpg', title: 'Character Design' },
-  { id: 8, type: 'image', category: 'Student works', src: '/image/studentwork/2.jpg', title: 'Environmental Design' },
-  { id: 9, type: 'image', category: 'Student works', src: '/image/studentwork/Cafe posterr.jpg', title: 'Advertising Design' },
-  { id: 10, type: 'image', category: 'Student works', src: '/image/studentwork/IMG_20241218_095827.jpg', title: 'Sketch Work' },
-  { id: 11, type: 'image', category: 'Student works', src: '/image/studentwork/Print advertisment222.jpg', title: 'Commercial Design' },
-  { id: 12, type: 'image', category: 'Student works', src: '/image/studentwork/Social Media posts 1-1.jpg', title: 'Social Media Campaign' },
-  { id: 13, type: 'image', category: 'Student works', src: '/image/studentwork/Social Media posts 1-4.jpg', title: 'Social Media Strategy' },
-  {
-    id: 14,
-    type: 'image',
-    category: 'Student works',
-    src: '/image/studentwork/WhatsApp Image 2026-02-11 at 12.49.12 PM (1).jpeg',
-    title: 'Photography & Composition',
-  },
-  {
-    id: 15,
-    type: 'image',
-    category: 'Student works',
-    src: '/image/studentwork/WhatsApp Image 2026-02-11 at 12.53.04 PM.jpeg',
-    title: 'Creative Composition',
-  },
-  { id: 16, type: 'image', category: 'Student works', src: '/image/studentwork/final render_scifi.jpg', title: 'Sci-Fi Render' },
-  { id: 17, type: 'image', category: 'Student works', src: '/image/studentwork/glasss.png', title: 'Product Visualization' },
-  { id: 18, type: 'youtube', category: 'Events', youtubeId: '4wXdYwJY2j8', title: 'Zica Zima PCMC (YouTube Short)' },
-  { id: 19, type: 'image', category: 'Events', src: '/image/Reel/gallery-events/event-01.jpeg', title: 'Campus Event' },
-  { id: 20, type: 'image', category: 'Events', src: '/image/Reel/gallery-events/event-02.jpeg', title: 'Workshop Moment' },
-  { id: 30, type: 'image', category: 'Events', src: '/image/Reel/gallery-events/event-03.jpeg', title: 'Student Showcase' },
-  { id: 31, type: 'image', category: 'Events', src: '/image/Reel/gallery-events/event-04.jpeg', title: 'Industry Visit' },
-  { id: 32, type: 'image', category: 'Events', src: '/image/Reel/gallery-events/event-05.jpeg', title: 'Creative Meetup' },
-  { id: 24, type: 'image', category: 'Events', src: '/image/Reel/gallery-events/event-06.jpeg', title: 'Studio Session' },
-  { id: 25, type: 'image', category: 'Events', src: '/image/Reel/gallery-events/event-07.jpeg', title: 'Celebration Day' },
-  { id: 26, type: 'image', category: 'Events', src: '/image/Reel/gallery-events/event-08.jpeg', title: 'Guest Lecture' },
-  { id: 27, type: 'image', category: 'Events', src: '/image/Reel/gallery-events/event-09.jpeg', title: 'Open House' },
-  { id: 21, type: 'image', category: 'Campus', src: '/image/Reel/student-reel-08.jpg', title: 'Creative Labs' },
-  { id: 22, type: 'image', category: 'Campus', src: '/image/Reel/student-reel-10.jpg', title: 'Student Lounge' },
-  { id: 23, type: 'image', category: 'Campus', src: '/image/Reel/student-reel-04.jpg', title: 'Recording Studio' },
-  { id: 28, type: 'image', category: 'Alumni', src: '/image/Reel/student-reel-09.jpg', title: 'Success Stories' },
-  { id: 29, type: 'image', category: 'Alumni', src: '/image/Reel/student-reel-02.jpg', title: 'Alumni Meetup' },
-];
 
 function mapCmsGalleryItem(item: CmsGalleryItem): GalleryItem | null {
   if (item.type === 'youtube' && item.youtubeId) {

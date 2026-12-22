@@ -4,14 +4,12 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { motion } from 'framer-motion';
 import CardNav from '@/components/ui/CardNav';
 import { PhoneCallIcon } from '@/components/ui/phone-call-icon';
 import { GetInButton } from '@/components/ui/GetInButton';
-import { OPEN_CHATBOT_EVENT } from '@/components/portal/ChatbotEnquiry';
+import { OPEN_CHATBOT_EVENT } from '@/lib/utils';
 import { SocialIcon } from 'react-social-icons';
-import { zicaCourses as LOCAL_ZICA, zimaCourses as LOCAL_ZIMA } from '@/lib/courses';
-import { getMergedCourses } from '@/lib/websiteCms';
+import type { Course } from '@/lib/courses';
 
 export default function Navbar() {
   const [isCoursesOpen, setIsCoursesOpen] = useState(false);
@@ -21,24 +19,33 @@ export default function Navbar() {
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
   const [hoveredSocial, setHoveredSocial] = useState<string | null>(null);
-  const [zicaCourses, setZicaCourses] = useState(LOCAL_ZICA);
-  const [zimaCourses, setZimaCourses] = useState(LOCAL_ZIMA);
+  const [zicaCourses, setZicaCourses] = useState<Pick<Course, 'id' | 'name'>[]>([]);
+  const [zimaCourses, setZimaCourses] = useState<Pick<Course, 'id' | 'name'>[]>([]);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const pathname = usePathname();
 
   useEffect(() => {
     let cancelled = false;
-    getMergedCourses()
-      .then(({ zica, zima }) => {
+
+    const loadCourses = async () => {
+      try {
+        const { zicaCourses: localZica, zimaCourses: localZima } = await import('@/lib/courses');
         if (cancelled) return;
-        setZicaCourses(zica);
-        setZimaCourses(zima);
-      })
-      .catch(() => {});
+        setZicaCourses(localZica);
+        setZimaCourses(localZima);
+      } catch {
+        // Keep the dropdown usable through the Explore All links.
+      }
+    };
+
+    if (isCoursesOpen || hoveredBrand) {
+      void loadCourses();
+    }
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [hoveredBrand, isCoursesOpen]);
 
   const navItems = [
     {
@@ -239,7 +246,6 @@ export default function Navbar() {
                 fill
                 sizes="(max-width: 768px) 160px, 200px"
                 className="object-contain object-left"
-                priority
               />
             </Link>
 
@@ -255,7 +261,6 @@ export default function Navbar() {
                   fill
                   sizes="(max-width: 768px) 100px, 140px"
                   className="object-contain object-left"
-                  priority
                 />
               </div>
             </div>
@@ -278,11 +283,7 @@ export default function Navbar() {
             >
               Home
               {activeSection === 'home' && (
-                <motion.span 
-                  layoutId="active-nav-underline"
-                  className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
+                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600" />
               )}
               {activeSection !== 'home' && (
                 <span className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 transition-all duration-300 group-hover:w-full bg-blue-600`} />
@@ -306,11 +307,7 @@ export default function Navbar() {
                   <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                 </svg>
                 {activeSection === 'about' && (
-                  <motion.span 
-                    layoutId="active-nav-underline"
-                    className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
+                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600" />
                 )}
                 {activeSection !== 'about' && (
                   <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full" />
@@ -366,11 +363,7 @@ export default function Navbar() {
                   <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                 </svg>
                 {activeSection === 'courses' && (
-                  <motion.span 
-                    layoutId="active-nav-underline"
-                    className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
+                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600" />
                 )}
                 {activeSection !== 'courses' && (
                   <span className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 transition-all duration-300 group-hover:w-full bg-blue-600`} />
@@ -546,11 +539,7 @@ export default function Navbar() {
             >
               Workshops
               {activeSection === 'workshop' && (
-                <motion.span 
-                  layoutId="active-nav-underline"
-                  className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
+                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600" />
               )}
               {activeSection !== 'workshop' && (
                 <span className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 transition-all duration-300 group-hover:w-full bg-blue-600`} />
@@ -572,11 +561,7 @@ export default function Navbar() {
             >
               Placement
               {activeSection === 'placement' && (
-                <motion.span
-                  layoutId="active-nav-underline"
-                  className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
+                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600" />
               )}
               {activeSection !== 'placement' && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 transition-all duration-300 group-hover:w-full bg-blue-600" />
@@ -592,11 +577,7 @@ export default function Navbar() {
             >
               Blog
               {activeSection === 'blogs' && (
-                <motion.span
-                  layoutId="active-nav-underline"
-                  className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
+                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600" />
               )}
               {activeSection !== 'blogs' && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 transition-all duration-300 group-hover:w-full bg-blue-600" />
@@ -612,11 +593,7 @@ export default function Navbar() {
             >
               Gallery
               {activeSection === 'gallery' && (
-                <motion.span
-                  layoutId="active-nav-underline"
-                  className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
+                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600" />
               )}
               {activeSection !== 'gallery' && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 transition-all duration-300 group-hover:w-full bg-blue-600" />

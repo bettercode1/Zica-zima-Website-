@@ -109,6 +109,26 @@
     background: linear-gradient(135deg, #9d4300 0%, #f1711c 100%);
 }
 
+@keyframes offers-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+.offers-marquee {
+    animation: offers-marquee 30s linear infinite;
+}
+
+.recruiters-marquee {
+    animation: offers-marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .offers-marquee,
+    .recruiters-marquee {
+        animation: none;
+    }
+}
+
 .material-symbols-outlined {
     font-family: 'Material Symbols Outlined', ui-sans-serif, system-ui, sans-serif !important;
     font-weight: normal;
@@ -121,14 +141,21 @@
     white-space: nowrap;
     word-wrap: normal;
     direction: ltr;
+    overflow: hidden;
+    width: 1em;
+    height: 1em;
     -webkit-font-smoothing: antialiased;
     font-feature-settings: 'liga';
     -webkit-font-feature-settings: 'liga';
 }
 
+html:not(.material-symbols-ready) .material-symbols-outlined {
+    color: transparent !important;
+}
+
 
 :root {
-    --offers-strip-height: 0px;
+    --offers-strip-height: 36px;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);

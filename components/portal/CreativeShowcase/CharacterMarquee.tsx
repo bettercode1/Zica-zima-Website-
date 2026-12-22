@@ -15,7 +15,7 @@ function CharacterCard({ character, hidden }: { character: ShowcaseCharacter; hi
           alt={hidden ? '' : character.alt}
           fill
           sizes="250px"
-          quality={75}
+          quality={60}
           className="object-cover transition duration-700 group-hover/card:scale-110"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />

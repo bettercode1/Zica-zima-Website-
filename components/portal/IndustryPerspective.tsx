@@ -204,7 +204,15 @@ export default function IndustryPerspective() {
           >
             <div className="ip-card-thumb">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={video.thumb} alt={video.title} className="ip-thumb-img" />
+              <img
+                src={video.thumb}
+                alt={video.title}
+                className="ip-thumb-img"
+                width={480}
+                height={360}
+                loading="lazy"
+                decoding="async"
+              />
               <div className="ip-thumb-gradient" aria-hidden="true" />
               <div className="ip-thumb-overlay">
                 <PlayIcon />

@@ -23,6 +23,7 @@ const LazyImage: React.FC<LazyImageProps> = ({
         <Image
           src={src}
           alt={alt}
+          loading={props.priority ? undefined : 'lazy'}
           {...props}
           className={className}
           onLoad={(event) => {
