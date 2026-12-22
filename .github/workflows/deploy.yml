@@ -25,6 +25,8 @@ jobs:
                 mv "$f" "${f}.old"
               fi
             done
+            # next build rewrites these with the per-deploy build folder
+            git checkout -- tsconfig.json
             git pull --ff-only origin main
             chmod +x ./deploy.sh
             ./deploy.sh
