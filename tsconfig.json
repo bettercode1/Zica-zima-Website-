@@ -39,6 +39,9 @@
     ".next-current/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    ".next-current",
+    ".next-builds",
+    ".next-deploy"
   ]
 }
