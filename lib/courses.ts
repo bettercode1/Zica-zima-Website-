@@ -2616,11 +2616,12 @@ export type EnquiryBrand = (typeof ENQUIRY_BRANDS)[number];
 
 export const ENQUIRY_INTERESTS = [
   'Animation',
-  'VFX',
+  'Video Editing',
   'Graphic Design',
-  'Filmmaking',
   'Digital Marketing',
-  'Acting and Performing Arts',
+  'Acting and Scripting',
+  'VFX',
+  'Filmmaking',
   'Game Design',
   'Photography',
   'Not sure yet',
@@ -2638,10 +2639,11 @@ export function mapCourseNameToInterest(courseName: string): EnquiryInterest | '
   if (value.includes('vfx') || value.includes('visual effect') || value.includes('houdini') || value.includes('after effect')) {
     return 'VFX';
   }
+  if (value.includes('edit') || value.includes('premiere') || value.includes('reel')) return 'Video Editing';
+  if (value.includes('script') || value.includes('writ')) return 'Acting and Scripting';
   if (
     value.includes('film') ||
     value.includes('cinema') ||
-    value.includes('edit') ||
     value.includes('direct') ||
     value.includes('screen') ||
     value.includes('sound') ||
@@ -2652,7 +2654,7 @@ export function mapCourseNameToInterest(courseName: string): EnquiryInterest | '
   }
   if (value.includes('market')) return 'Digital Marketing';
   if (value.includes('act') || value.includes('danc') || value.includes('fashion') || value.includes('groom')) {
-    return 'Acting and Performing Arts';
+    return 'Acting and Scripting';
   }
   if (value.includes('game') || value.includes('unreal')) return 'Game Design';
   if (value.includes('photo')) return 'Photography';

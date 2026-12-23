@@ -14,11 +14,56 @@ const plusJakarta = Plus_Jakarta_Sans({subsets:['latin'],variable:'--font-headli
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.zicazimapcmc.com'),
   title: {
-    default: 'ZICA ZIMA PCMC | Animation, VFX and Filmmaking Institute in Pimpri Chinchwad',
+    default: 'ZICA ZIMA PCMC | Animation, VFX & Filmmaking Institute',
     template: '%s | ZICA ZIMA PCMC',
   },
   description:
     'ZICA ZIMA PCMC is an animation, VFX, design, and filmmaking institute in Pimpri Chinchwad, Pune. Explore courses, Saturday demo lectures, and admissions.',
+  keywords: [
+    'ZICA ZIMA PCMC',
+    'Animation Institute in Pimpri Chinchwad',
+    'VFX Course in Pune',
+    'Video Editing Course PCMC',
+    'Graphic Design Course Pimpri Chinchwad',
+    'Digital Marketing Course Pune',
+    'Acting and Scripting Institute Pune',
+    'Filmmaking Course PCMC',
+    'Game Design Course Pune',
+    'Photography Course Pimpri Chinchwad',
+    'B.Voc Animation Degree Pune',
+  ],
+  authors: [{ name: 'ZICA ZIMA PCMC', url: 'https://www.zicazimapcmc.com' }],
+  creator: 'ZICA ZIMA PCMC',
+  publisher: 'ZICA ZIMA PCMC',
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: 'https://www.zicazimapcmc.com/',
+    siteName: 'ZICA ZIMA PCMC',
+    title: 'ZICA ZIMA PCMC | Animation, VFX & Filmmaking Institute',
+    description:
+      'ZICA ZIMA PCMC is an animation, VFX, design, and filmmaking institute in Pimpri Chinchwad, Pune. Explore courses, Saturday demo lectures, and admissions.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ZICA ZIMA PCMC | Animation, VFX & Filmmaking Institute',
+    description:
+      'ZICA ZIMA PCMC is an animation, VFX, design, and filmmaking institute in Pimpri Chinchwad, Pune. Explore courses, Saturday demo lectures, and admissions.',
+  },
   verification: {
     google:
       process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
