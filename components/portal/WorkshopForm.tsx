@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { ENQUIRY_INTERESTS } from '@/lib/courses';
+import { trackDemoRegistration } from '@/components/analytics/GoogleAnalytics';
 import { WORKSHOP_SLOTS, WORKSHOP_STAGES } from '@/lib/workshop';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
@@ -51,6 +52,7 @@ export default function WorkshopForm() {
         return;
       }
 
+      trackDemoRegistration({ course: form.course, slot: form.workshopSlot });
       setForm(emptyForm);
       setStatus('success');
     } catch {

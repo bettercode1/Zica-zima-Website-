@@ -614,6 +614,7 @@ export default function BvocProgramPage({ program }: { program: BvocProgram }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackWhatsAppClick({ course: program.title, source: 'bvoc-page' })}
+                data-tracked="true"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/40 bg-[#25D366]/20 text-white font-black text-xs uppercase tracking-widest hover:bg-[#25D366]/35 transition-colors"
               >
                 WhatsApp Details

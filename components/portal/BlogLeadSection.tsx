@@ -56,6 +56,7 @@ export default function BlogLeadSection({
               target="_blank"
               rel="noopener noreferrer"
               onClick={onWhatsApp}
+              data-tracked="true"
               className="mb-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-bold text-white shadow-lg transition-transform hover:scale-[1.02]"
             >
               <WhatsAppIcon />
@@ -81,6 +82,7 @@ export default function BlogLeadSection({
         target="_blank"
         rel="noopener noreferrer"
         onClick={onWhatsApp}
+              data-tracked="true"
         aria-label="Chat with ZICA ZIMA PCMC on WhatsApp"
         className="fixed bottom-5 left-5 z-[10040] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-black/20 transition-transform hover:scale-110"
       >
