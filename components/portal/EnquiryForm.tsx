@@ -24,8 +24,24 @@ function getInitialEnquiryForm(courseParam?: string) {
   };
 }
 
-export default function EnquiryForm({ courseParam }: { courseParam?: string }) {
-  const [form, setForm] = useState(() => getInitialEnquiryForm(courseParam));
+export default function EnquiryForm({
+  courseParam,
+  interestHint,
+  source = 'website-enquiry-page',
+}: {
+  courseParam?: string;
+  /** Preselects the course dropdown from a topic (e.g. a blog title) without prefilling the message. */
+  interestHint?: string;
+  /** Lead source saved with the enquiry, e.g. 'blog:<slug>'. */
+  source?: string;
+}) {
+  const [form, setForm] = useState(() => {
+    const initial = getInitialEnquiryForm(courseParam);
+    if (!initial.course && interestHint) {
+      return { ...initial, course: mapCourseNameToInterest(interestHint) };
+    }
+    return initial;
+  });
   const [status, setStatus] = useState<Status>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -48,7 +64,7 @@ export default function EnquiryForm({ courseParam }: { courseParam?: string }) {
         body: JSON.stringify({
           ...form,
           category: form.course,
-          source: 'website-enquiry-page',
+          source,
           pageUrl: window.location.href,
         }),
       });
@@ -60,7 +76,7 @@ export default function EnquiryForm({ courseParam }: { courseParam?: string }) {
         return;
       }
 
-      trackEnquirySubmit({ course: form.course, source: 'website-enquiry-page' });
+      trackEnquirySubmit({ course: form.course, source });
       setForm(emptyForm);
       setStatus('success');
     } catch {
