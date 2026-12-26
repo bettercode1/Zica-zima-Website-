@@ -3,6 +3,7 @@ import { initializeApp, getApps } from 'firebase/app';
 import { addDoc, collection, getFirestore, serverTimestamp } from 'firebase/firestore';
 import { isEnquiryInterest } from '@/lib/courses';
 import { logger } from '@/lib/logger';
+import { sendEnquiryMail } from '@/lib/enquiryMail';
 import {
   WORKSHOP_ENQUIRY_TYPE,
   WORKSHOP_SOURCE,
@@ -65,32 +66,56 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Please choose a session time.' }, { status: 400 });
     }
 
-    const db = getDb();
     const message = `Saturday demo lecture, ${workshopSlot}. ${stage}. Area: ${location}.`;
-    const docRef = await addDoc(collection(db, 'enquiries'), {
+    const mailPromise = sendEnquiryMail({
+      kind: 'Demo lecture registration',
       name,
       phone,
       email,
       course,
-      category: course,
       location,
+      slot: workshopSlot,
       stage,
-      message,
-      pageUrl,
-      status: 'new',
       source: WORKSHOP_SOURCE,
-      enquiryType: WORKSHOP_ENQUIRY_TYPE,
-      workshopSlot,
-      submittedAt: serverTimestamp(),
+      pageUrl,
     });
 
-    logger.box('WORKSHOP', `Firestore saved → enquiries/${docRef.id}`);
+    let docId: string | null = null;
+    try {
+      const db = getDb();
+      const docRef = await addDoc(collection(db, 'enquiries'), {
+        name,
+        phone,
+        email,
+        course,
+        category: course,
+        location,
+        stage,
+        message,
+        pageUrl,
+        status: 'new',
+        source: WORKSHOP_SOURCE,
+        enquiryType: WORKSHOP_ENQUIRY_TYPE,
+        workshopSlot,
+        submittedAt: serverTimestamp(),
+      });
+      docId = docRef.id;
+      logger.box('WORKSHOP', `Firestore saved → enquiries/${docRef.id}`);
+    } catch (dbErr) {
+      logger.error('[Workshop] Firestore save failed:', dbErr);
+    }
+
+    const emailed = await mailPromise;
+    if (!docId && !emailed) {
+      throw new Error('Registration was neither saved nor emailed');
+    }
 
     return NextResponse.json(
       {
         success: true,
-        firebaseSaved: true,
-        docId: docRef.id,
+        firebaseSaved: Boolean(docId),
+        emailed,
+        docId,
         collection: 'enquiries',
       },
       { status: 200 }
