@@ -181,6 +181,7 @@ export default function CourseDetailsClient({ course }: { course: Course }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackWhatsAppClick({ course: course.name, source: 'course-details' })}
+                    data-tracked="true"
                     className="inline-flex w-full items-center justify-center gap-2 px-6 py-3 rounded-xl md:rounded-2xl bg-[#25D366]/15 border border-[#25D366]/40 text-[#86efac] font-black uppercase tracking-widest text-xs hover:bg-[#25D366]/25 transition-all"
                   >
                     WhatsApp for Fees &amp; Batch Dates
