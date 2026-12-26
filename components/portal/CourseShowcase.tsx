@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import LazyImage from '@/components/ui/LazyImage';
 
-import { zicaCourses, zimaCourses, type Course } from '@/lib/courses';
+import { courseHrefById, zicaCourses, zimaCourses, type Course } from '@/lib/courses';
 import { getMergedCourses } from '@/lib/websiteCms';
 
 function toShowcase(courses: Course[], ids: string[]) {
@@ -150,7 +150,7 @@ export default function CourseShowcase() {
 
                   <div className="mt-auto">
                     <Link 
-                      href={`/courses/${course.id}`}
+                      href={courseHrefById(course.id)}
                       className={`inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-br ${course.color} text-white font-bold text-xs uppercase tracking-widest shadow-lg group-hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-95`}
                     >
                       Read More

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import LazyImage from '@/components/ui/LazyImage';
+import { courseHrefById } from '@/lib/courses';
 
 const programs = [
   {
@@ -8,7 +9,7 @@ const programs = [
       'Character modeling, rigging, and cinematic storytelling using Maya and Houdini.',
     img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB7i47LVUJHUsKk-uW-Z07k-UKH6fXBXwtmR512AE9VX2nBKxwigTYGNFSsaQxitlY3kjs8758CEFooGOIE4Sw4Id8i_N78ZoqmmBIN6nVcWN8ha0qOMUzIImst9eCp1py8ZZymEs-i8LAnqHweCkRZC_eavv4ZIsdbgbrpocK8yq0SS7JjWfDxPCs6Q5ekGal-6jvqRfetv9ZSXp15mlOITTWutFHz2r7ZPaBZh8CH05acGA91MNMw0RsHGEwFTQBzZnPrSQWAvwns',
     alt: '3D character sculpt in professional digital software',
-    href: '/courses/zica-1/',
+    href: courseHrefById('zica-1'),
   },
   {
     title: 'VFX Master',
@@ -16,7 +17,7 @@ const programs = [
       'Advanced compositing, rotoscoping, and matchmoving for film and television industries.',
     img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDR6QLYd8WBibNYPbojwMeyB5v3Knom5sQnC2nCBG8O6NnI4kfFHQNmoXJ0XZqrrVXBMrEMlyAZQhXMDpEG9mrg3IcqzB7s9252sjNIQnYX3doDlnaDWSaRCb8jy2r7NBV3EBLf5l8c4NTr03b44vpSid88uUMQ4gaYQXfN-bKFIC1djPtJmf8p_Xou8nic5aLCoWvqSfZ1-RGuDS6CX5XvBrrJ84kCTmUcjDrn4DkkEb86AyXqwuVB9iEmjHOFjv8_V-5760Vp-kZk',
     alt: 'VFX studio with blue screen compositing',
-    href: '/courses/zica-11/',
+    href: courseHrefById('zica-11'),
   },
   {
     title: 'Graphic Design',
@@ -24,7 +25,7 @@ const programs = [
       'Master typography, branding, and UI/UX design with a focus on modern aesthetic principles.',
     img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAU-JqeX4XEfJzi9UQhbHv8hms8qXTPXwcuYkVFo2WfBvsZ8_2tjb0h7BYZLdLFOu1PHiIMF2RcubNyn4XqgBCf8ei51uP0l1wnVQNkmVcSdgmWcZKNowYJ9bV5PnNc0Uu1td4iFV8wIppz9rajzRzVnsL_vzg5sN5d8JRlv-La20HdCc9H2IGMEWFHrIj3rrhxwArxWe3_LQhUtLNO7cK2bICJSb-Acfq7S-sMNjlwjBK2gBeaLr_H7WGwlFqtsjgGy_csPmd-pxPs',
     alt: 'Modern graphic design workspace with neon branding',
-    href: '/courses/zica-13/',
+    href: courseHrefById('zica-13'),
   },
 ];
 

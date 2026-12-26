@@ -7,6 +7,7 @@ import Navbar from '@/components/portal/Navbar';
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
 import BlogLeadSection from '@/components/portal/BlogLeadSection';
 import { AREAS, getArea } from '@/lib/areas';
+import { courseHrefById } from '@/lib/courses';
 import { CAMPUS_ADDRESS_FULL, CAMPUS_MAPS_URL } from '@/lib/campus';
 import { pageMeta } from '@/lib/seo';
 
@@ -69,7 +70,7 @@ export default async function AreaPage({ params }: { params: Promise<{ area: str
         name: `Courses for students from ${area.name}`,
         itemListElement: area.courses.map((c) => ({
           '@type': 'Offer',
-          itemOffered: { '@type': 'Course', name: c.label, url: `${SITE_URL}/courses/${c.id}/` },
+          itemOffered: { '@type': 'Course', name: c.label, url: `${SITE_URL}${courseHrefById(c.id)}` },
         })),
       },
     },
@@ -163,7 +164,7 @@ export default async function AreaPage({ params }: { params: Promise<{ area: str
             {area.courses.map((c) => (
               <Link
                 key={c.id}
-                href={`/courses/${c.id}/`}
+                href={courseHrefById(c.id)}
                 className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-colors hover:border-orange-400"
               >
                 <h3 className="text-lg font-bold text-slate-900 group-hover:text-orange-600">{c.label}</h3>

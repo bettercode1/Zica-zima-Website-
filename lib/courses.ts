@@ -2755,3 +2755,56 @@ export function getCourseTabName(course: Pick<Course, 'name' | 'curriculum'>): s
   const raw = splitIndex === -1 ? course.name : fullTitle.slice(splitIndex + 4);
   return toTabCase(raw).replace(/\s+/g, ' ').trim();
 }
+
+/**
+ * Keyword URL slugs for course pages: /courses/<slug>/.
+ * Default is "<tab name>-course"; overrides keep similar courses apart.
+ * Old /courses/<id>/ addresses redirect permanently to these.
+ */
+const COURSE_SLUG_OVERRIDES: Record<string, string> = {
+  'zica-1': '3d-animation-vfx-career-course',
+  'zica-2': 'animation-vfx-degree-course',
+  'zica-3': 'advanced-game-art-design-course',
+  'zica-4': '3d-animation-vfx-course',
+  'zica-5': 'game-art-design-course',
+  'zica-12': 'game-art-design-course-12-months',
+  'zica-7': 'interior-design-course',
+  'zica-18': 'interior-design-course-12-months',
+  'zica-8': 'fashion-design-course',
+  'zica-19': 'fashion-design-course-12-months',
+  'zica-6': 'filmmaking-vfx-course',
+  'zica-11': 'vfx-course',
+  'zica-46': 'vfx-course-6-months',
+  'zica-13': 'graphic-design-course',
+  'zica-20': 'graphic-design-course-6-months',
+  'zica-14': 'ui-ux-design-course',
+  'zica-27': 'ui-ux-design-course-6-months',
+};
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/\(.*?\)/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function getCourseSlug(course: Pick<Course, 'id' | 'name' | 'curriculum'>): string {
+  return COURSE_SLUG_OVERRIDES[course.id] || `${slugify(getCourseTabName(course))}-course`;
+}
+
+/** Path of a course page, with trailing slash. */
+export function courseHref(course: Pick<Course, 'id' | 'name' | 'curriculum'>): string {
+  return `/courses/${getCourseSlug(course)}/`;
+}
+
+/** Path of a course page from its id; falls back to the id path if unknown. */
+export function courseHrefById(id: string): string {
+  const course = getCourseById(id);
+  return course ? courseHref(course) : `/courses/${id}/`;
+}
+
+export function getCourseBySlug(slug: string): Course | undefined {
+  return [...zicaCourses, ...zimaCourses].find((c) => getCourseSlug(c) === slug);
+}
