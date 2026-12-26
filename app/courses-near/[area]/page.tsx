@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import Navbar from '@/components/portal/Navbar';
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
 import BlogLeadSection from '@/components/portal/BlogLeadSection';
+import QuickEnquiryForm from '@/components/portal/QuickEnquiryForm';
 import { AREAS, getArea } from '@/lib/areas';
 import { courseHrefById } from '@/lib/courses';
 import { CAMPUS_ADDRESS_FULL, CAMPUS_MAPS_URL } from '@/lib/campus';
@@ -92,7 +93,8 @@ export default async function AreaPage({ params }: { params: Promise<{ area: str
       <Navbar />
 
       <section className="px-4 pb-10 pt-28 sm:px-8 md:pt-36 lg:px-24">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[minmax(0,1fr)_340px] md:gap-x-10">
+          <div className="md:col-start-1 md:row-start-1">
           <Breadcrumb
             items={[
               { label: 'Home', href: '/' },
@@ -106,7 +108,12 @@ export default async function AreaPage({ params }: { params: Promise<{ area: str
           <h1 className="font-headline text-4xl font-black leading-tight tracking-tight text-slate-900 md:text-5xl">
             {area.h1}
           </h1>
-          <div className="mt-6 space-y-4 text-lg font-medium leading-relaxed text-slate-600">
+          </div>
+          <div className="md:col-start-2 md:row-span-2 md:row-start-1 md:self-start">
+            <QuickEnquiryForm area={area.name} source={`area:${area.slug}:top`} />
+          </div>
+          <div className="md:col-start-1 md:row-start-2">
+          <div className="space-y-4 text-lg font-medium leading-relaxed text-slate-600">
             {area.intro.map((p) => (
               <p key={p.slice(0, 24)}>{p}</p>
             ))}
@@ -124,6 +131,7 @@ export default async function AreaPage({ params }: { params: Promise<{ area: str
             >
               Free Saturday demo class
             </Link>
+          </div>
           </div>
         </div>
       </section>
