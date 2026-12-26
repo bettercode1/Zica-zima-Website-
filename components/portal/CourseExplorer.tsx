@@ -5,6 +5,7 @@ import Link from 'next/link';
 import LazyImage from '@/components/ui/LazyImage';
 import { OPEN_CHATBOT_EVENT, fetchCmsItems } from '@/lib/utils';
 import { getCourseBrochureFileName, getCourseBrochureHref } from '@/lib/brochures';
+import { courseHrefById } from '@/lib/courses';
 
 type GroupId = 'zica' | 'zima' | 'modular' | 'degree';
 
@@ -87,7 +88,7 @@ function mergeCmsCards(localCards: ExplorerCard[], rows: CmsCourseCard[], catego
       id,
       name: row.name || local?.name || id,
       description: row.description || local?.description || '',
-      href: local?.href || `/courses/${id}/`,
+      href: local?.href || courseHrefById(id),
       image: row.imageUrl || local?.image,
       duration: row.duration || local?.duration,
     });

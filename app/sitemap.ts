@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 import { getAllBlogs } from '@/lib/blogs';
-import { zicaCourses, zimaCourses } from '@/lib/courses';
+import { courseHref, zicaCourses, zimaCourses } from '@/lib/courses';
 import { AREAS } from '@/lib/areas';
 
 const siteUrl = 'https://www.zicazimapcmc.com';
@@ -58,7 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority,
       })),
       ...courses.map((course) => ({
-        url: `${siteUrl}/courses/${course.id}/`,
+        url: `${siteUrl}${courseHref(course)}`,
         changeFrequency: 'monthly' as const,
         priority: 0.7,
       })),
@@ -77,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority,
       })),
       ...courses.map((course) => ({
-        url: `${siteUrl}/courses/${course.id}/`,
+        url: `${siteUrl}${courseHref(course)}`,
         changeFrequency: 'monthly' as const,
         priority: 0.7,
       })),

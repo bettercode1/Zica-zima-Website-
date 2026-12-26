@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import Navbar from "@/components/portal/Navbar";
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
-import { Course, getCourseTabName } from '@/lib/courses';
+import { Course, courseHref, getCourseTabName } from '@/lib/courses';
 import { getCourseBrochureFileName, getCourseBrochureHref } from '@/lib/brochures';
 import { trackWhatsAppClick } from '@/components/analytics/GoogleAnalytics';
 import LazyImage from '@/components/ui/LazyImage';
@@ -89,7 +89,7 @@ export default function CourseDetailsClient({ course }: { course: Course }) {
               items={[
                 { label: 'Home', href: '/' },
                 { label: 'Courses', href: '/courses' },
-                { label: getCourseTabName(course), href: `/courses/${course.id}` },
+                { label: getCourseTabName(course), href: courseHref(course) },
               ]}
             />
           </motion.div>

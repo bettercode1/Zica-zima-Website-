@@ -8,7 +8,7 @@ import CardNav from '@/components/ui/CardNav';
 import { GetInButton } from '@/components/ui/GetInButton';
 import { OPEN_CHATBOT_EVENT } from '@/lib/utils';
 import { SocialIcon } from 'react-social-icons';
-import type { Course } from '@/lib/courses';
+import { courseHref, type Course } from '@/lib/courses';
 
 function getSectionForPath(pathname: string): string | null {
   if (pathname === '/') return 'home';
@@ -450,7 +450,7 @@ export default function Navbar() {
                           {zicaCourses.slice(0, 8).map((course) => (
                             <Link
                               key={course.id}
-                              href={`/courses/${course.id}`}
+                              href={courseHref(course)}
                               onClick={() => setIsCoursesOpen(false)}
                               className="py-1.5 px-2.5 rounded-md text-[13px] text-slate-800 font-bold hover:text-orange-600 hover:bg-orange-50/70 transition-colors"
                             >
@@ -474,7 +474,7 @@ export default function Navbar() {
                           {zimaCourses.slice(0, 8).map((course) => (
                             <Link
                               key={course.id}
-                              href={`/courses/${course.id}`}
+                              href={courseHref(course)}
                               onClick={() => setIsCoursesOpen(false)}
                               className="py-1.5 px-2.5 rounded-md text-[13px] text-slate-800 font-bold hover:text-blue-700 hover:bg-blue-50/70 transition-colors"
                             >

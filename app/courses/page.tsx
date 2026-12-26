@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'next/navigation';
 import Navbar from "@/components/portal/Navbar";
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
-import { zicaCourses as LOCAL_ZICA, zimaCourses as LOCAL_ZIMA, Course } from '@/lib/courses';
+import { courseHref, zicaCourses as LOCAL_ZICA, zimaCourses as LOCAL_ZIMA, Course } from '@/lib/courses';
 import { getMergedCourses } from '@/lib/websiteCms';
 import LazyImage from '@/components/ui/LazyImage';
 import { OPEN_CHATBOT_EVENT } from '@/lib/utils';
@@ -309,7 +309,7 @@ function CoursesContent() {
                               Enquire Now
                             </button>
                             <Link
-                              href={`/courses/${course.id}/`}
+                              href={courseHref(course)}
                               className="rounded-full border border-slate-200 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-900 hover:border-orange-500 hover:text-orange-600"
                             >
                               Know more

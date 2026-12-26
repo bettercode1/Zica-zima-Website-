@@ -15,7 +15,7 @@ import {
   DeferredNewLocationSection,
   DeferredPlacementStories,
 } from '@/components/portal/DeferredHomeSections';
-import { zicaCourses, zimaCourses, type Course } from '@/lib/courses';
+import { courseHref, zicaCourses, zimaCourses, type Course } from '@/lib/courses';
 import type { ExplorerCard } from '@/components/portal/CourseExplorer';
 import type { Metadata } from 'next';
 
@@ -37,7 +37,7 @@ function toExplorerCard(course: Course): ExplorerCard {
     id: course.id,
     name: course.name,
     description: course.description,
-    href: `/courses/${course.id}/`,
+    href: courseHref(course),
     image: course.image,
     duration: course.duration,
   };
