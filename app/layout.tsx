@@ -35,9 +35,6 @@ export const metadata: Metadata = {
   authors: [{ name: 'ZICA ZIMA PCMC', url: 'https://www.zicazimapcmc.com' }],
   creator: 'ZICA ZIMA PCMC',
   publisher: 'ZICA ZIMA PCMC',
-  alternates: {
-    canonical: '/',
-  },
   robots: {
     index: true,
     follow: true,
@@ -52,7 +49,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://www.zicazimapcmc.com/',
     siteName: 'ZICA ZIMA PCMC',
     title: 'ZICA ZIMA PCMC | Animation, VFX & Filmmaking Institute',
     description:

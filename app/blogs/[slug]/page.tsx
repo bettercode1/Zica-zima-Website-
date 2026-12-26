@@ -38,10 +38,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const blog = await getBlogBySlug(slug);
   if (!blog) return {};
 
+  const title = blog.meta.title || blog.title || 'Blog';
+  const description = blog.meta.description || undefined;
+  const path = `/blogs/${blog.slug}/`;
+  const cover = blog.coverImage ? getBlogCoverSrc(blog) : '';
+  const images = cover ? [{ url: cover, width: 1200, height: 675, alt: blog.title }] : undefined;
+
   return {
-    title: blog.meta.title || 'Blog',
-    description: blog.meta.description,
+    title,
+    description,
+    keywords: blog.meta.keywords || undefined,
+    alternates: { canonical: path },
+    openGraph: {
+      type: 'article',
+      url: path,
+      siteName: 'ZICA ZIMA PCMC',
+      locale: 'en_IN',
+      title,
+      description,
+      images,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: cover ? [cover] : undefined,
+    },
   };
+}
+
+const SITE_URL = 'https://www.zicazimapcmc.com';
+
+function absoluteUrl(src: string): string {
+  if (!src) return '';
+  return src.startsWith('http') ? src : `${SITE_URL}${src.startsWith('/') ? '' : '/'}${src}`;
 }
 
 export default async function BlogDetail({ params }: Props) {
@@ -53,9 +83,40 @@ export default async function BlogDetail({ params }: Props) {
   }
 
   const hasCover = Boolean(blog.coverImage);
+  const pageUrl = `${SITE_URL}/blogs/${blog.slug}/`;
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: blog.title,
+    description: blog.meta.description || undefined,
+    image: hasCover ? absoluteUrl(getBlogCoverSrc(blog)) : undefined,
+    datePublished: blog.date || undefined,
+    author: { '@type': 'Organization', name: blog.author || 'ZICA ZIMA PCMC' },
+    publisher: {
+      '@type': 'Organization',
+      name: 'ZICA ZIMA PCMC',
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/image/ZICA%20ZIMA%20PCMC%20LOGO.png` },
+    },
+    mainEntityOfPage: pageUrl,
+  };
+  const faqLd = blog.faqs && blog.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: blog.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+      }
+    : null;
 
   return (
     <main className="min-h-screen bg-white text-slate-900">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
+      {faqLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      )}
       <Navbar />
 
       {/* Hero — dark fallback so white title stays readable without cover */}

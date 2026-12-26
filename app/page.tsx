@@ -17,6 +17,20 @@ import {
 } from '@/components/portal/DeferredHomeSections';
 import { zicaCourses, zimaCourses, type Course } from '@/lib/courses';
 import type { ExplorerCard } from '@/components/portal/CourseExplorer';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: '/',
+    siteName: 'ZICA ZIMA PCMC',
+    title: 'ZICA ZIMA PCMC | Animation, VFX & Filmmaking Institute',
+    description:
+      'ZICA ZIMA PCMC is an animation, VFX, design, and filmmaking institute in Pimpri Chinchwad, Pune. Explore courses, Saturday demo lectures, and admissions.',
+  },
+};
 
 function toExplorerCard(course: Course): ExplorerCard {
   return {
