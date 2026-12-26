@@ -1,9 +1,9 @@
 import React from 'react';
-import Link from 'next/link';
 import Navbar from '@/components/portal/Navbar';
 import Footer from '@/components/portal/Footer';
 import BlogContentRenderer, { BlogMediaImage } from '@/components/portal/BlogContentRenderer';
 import { Breadcrumb } from '@/components/portal/Breadcrumb';
+import BlogLeadSection from '@/components/portal/BlogLeadSection';
 import { getBlogBySlug, getAllBlogs, getBlogCoverSrc } from '@/lib/blogs';
 import { logger } from '@/lib/logger';
 import { notFound } from 'next/navigation';
@@ -173,18 +173,7 @@ export default async function BlogDetail({ params }: Props) {
         <div className="mx-auto max-w-4xl text-slate-800">
           <BlogContentRenderer sections={blog.sections} />
 
-          <div className="mb-20 mt-20 rounded-3xl bg-orange-600 p-10 text-center text-white shadow-2xl shadow-orange-500/20 md:p-16">
-            <h2 className="mb-6 text-3xl font-bold md:text-4xl">Ready to start your creative career?</h2>
-            <p className="mb-10 text-xl text-white/90">
-              Join ZICA ZIMA PCMC and learn animation, VFX, and digital design with industry mentors.
-            </p>
-            <Link 
-              href="/"
-              className="inline-block rounded-full bg-white px-10 py-4 text-lg font-extrabold text-orange-600 shadow-xl transition-transform hover:scale-105"
-            >
-              Learn More at ZICA ZIMA PCMC
-            </Link>
-          </div>
+          <BlogLeadSection slug={blog.slug} title={blog.title} />
 
           {blog.faqs && blog.faqs.length > 0 && (
             <section className="mb-20">
