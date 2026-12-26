@@ -6,11 +6,12 @@ export const metadata: Metadata = {
   },
   description:
     'Meet the star alumni of ZICA ZIMA Pimpri Chinchwad — National Award winners, Bollywood film editors, directors, VFX supervisors, and cinematographers who trained at our institute.',
+  alternates: { canonical: '/alumni/' },
   openGraph: {
     title: 'Alumni | ZICA ZIMA PCMC',
     description:
       'Our graduates are shaping the Indian film & media industry. Discover their stories.',
-    url: 'https://zicazimapcmc.com/alumni',
+    url: '/alumni/',
     siteName: 'ZICA ZIMA PCMC',
     type: 'website',
   },

@@ -1,5 +1,6 @@
 import { getCourseById, getCourseTabName, zicaCourses, zimaCourses } from '@/lib/courses';
 import { notFound } from 'next/navigation';
+import { metaDescription, pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import CourseDetailsClient from '@/components/portal/CourseDetailsClient';
 
@@ -21,9 +22,14 @@ export async function generateMetadata({
   const course = getCourseById(id);
   if (!course) return { title: 'Course' };
 
+  const title = `${getCourseTabName(course)} Course in Pimpri Chinchwad`;
+  const description = metaDescription(
+    `${getCourseTabName(course)} course in Pimpri Chinchwad, Pune (${course.duration}). ${course.description}`
+  );
   return {
-    title: `${getCourseTabName(course)} Course in Pimpri Chinchwad`,
-    description: `${course.description} Duration: ${course.duration}. Enquire at ZICA ZIMA PCMC.`,
+    title,
+    description,
+    ...pageMeta(`/courses/${id}/`, `${title} | ZICA ZIMA PCMC`, description),
   };
 }
 
