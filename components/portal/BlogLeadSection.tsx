@@ -5,8 +5,9 @@ import { trackWhatsAppClick } from '@/components/analytics/GoogleAnalytics';
 
 const WHATSAPP_NUMBER = '919028757041';
 
-function whatsappHref(topic: string) {
-  const text = `Hi ZICA ZIMA PCMC, I read your article "${topic}" and want to know about courses, fees and batch dates.`;
+function whatsappHref(topic: string, message?: string) {
+  const text =
+    message || `Hi ZICA ZIMA PCMC, I read your article "${topic}" and want to know about courses, fees and batch dates.`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
@@ -19,8 +20,22 @@ function WhatsAppIcon({ className = 'h-5 w-5' }: { className?: string }) {
 }
 
 /** Enquiry form + WhatsApp call-to-action shown at the end of every blog post, plus a floating WhatsApp button. */
-export default function BlogLeadSection({ slug, title }: { slug: string; title: string }) {
-  const source = `blog:${slug}`;
+export default function BlogLeadSection({
+  slug,
+  title,
+  source: sourceOverride,
+  whatsappMessage,
+  heading = 'Want to start this career?',
+}: {
+  slug: string;
+  title: string;
+  /** Lead source saved with the enquiry. Defaults to blog:<slug>. */
+  source?: string;
+  /** Pre-filled WhatsApp text. Defaults to a message about the article. */
+  whatsappMessage?: string;
+  heading?: string;
+}) {
+  const source = sourceOverride || `blog:${slug}`;
   const onWhatsApp = () => trackWhatsAppClick({ course: title, source });
 
   return (
@@ -31,13 +46,13 @@ export default function BlogLeadSection({ slug, title }: { slug: string; title: 
       >
         <div className="grid gap-0 md:grid-cols-5">
           <div className="bg-orange-600 p-8 text-white md:col-span-2 md:p-10">
-            <h2 className="mb-4 text-2xl font-bold leading-tight md:text-3xl">Want to start this career?</h2>
+            <h2 className="mb-4 text-2xl font-bold leading-tight md:text-3xl">{heading}</h2>
             <p className="mb-6 text-white/90">
               Get course details, fees and the next batch date from ZICA ZIMA PCMC, next to Nashik Phata Metro Station,
               Pimpri. Book a free counselling session and demo class.
             </p>
             <a
-              href={whatsappHref(title)}
+              href={whatsappHref(title, whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={onWhatsApp}
@@ -62,7 +77,7 @@ export default function BlogLeadSection({ slug, title }: { slug: string; title: 
       </section>
 
       <a
-        href={whatsappHref(title)}
+        href={whatsappHref(title, whatsappMessage)}
         target="_blank"
         rel="noopener noreferrer"
         onClick={onWhatsApp}
