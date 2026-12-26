@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { metaDescription, pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import CourseDetailsClient from '@/components/portal/CourseDetailsClient';
+import { getCourseFaqs } from '@/lib/courseExtras';
 
 export const dynamicParams = false;
 
@@ -50,8 +51,25 @@ export default async function CourseDetailsPage({ params }: { params: Promise<{ 
       '@type': 'EducationalOrganization',
       name: 'ZICA ZIMA PCMC',
       sameAs: 'https://www.zicazimapcmc.com',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: "C701 - C706, Gera's Imperium Gateway, next to Nashik Phata Metro Station",
+        addressLocality: 'Pimpri Chinchwad',
+        addressRegion: 'Maharashtra',
+        addressCountry: 'IN',
+      },
     },
     timeRequired: course.duration,
+  };
+
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: getCourseFaqs(course).map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
   };
 
   return (
@@ -60,6 +78,7 @@ export default async function CourseDetailsPage({ params }: { params: Promise<{ 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <CourseDetailsClient course={course} />
     </>
   );

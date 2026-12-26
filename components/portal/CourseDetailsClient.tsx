@@ -10,6 +10,8 @@ import { Course, getCourseTabName } from '@/lib/courses';
 import { getCourseBrochureFileName, getCourseBrochureHref } from '@/lib/brochures';
 import { trackWhatsAppClick } from '@/components/analytics/GoogleAnalytics';
 import LazyImage from '@/components/ui/LazyImage';
+import { getCareerRoles, getCourseFaqs } from '@/lib/courseExtras';
+import { AREAS } from '@/lib/areas';
 
 const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false });
 
@@ -263,7 +265,63 @@ export default function CourseDetailsClient({ course }: { course: Course }) {
         </div>
       </div>
 
+      <CourseFaqSection course={course} />
+
       <Footer />
     </main>
+  );
+}
+
+function CourseFaqSection({ course }: { course: Course }) {
+  const roles = getCareerRoles(course);
+  const faqs = getCourseFaqs(course);
+  const name = getCourseTabName(course);
+
+  return (
+    <section className="relative z-10 px-4 md:px-12 lg:px-24 pb-20">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {roles.length > 0 && (
+          <div className="p-8 rounded-[2rem] bg-white/5 border border-white/10 h-fit">
+            <span className="text-[10px] font-black tracking-[0.3em] text-[#f1711c] uppercase block mb-4">Career options</span>
+            <h2 className="text-2xl font-black font-headline mb-6">Jobs after {name}</h2>
+            <ul className="space-y-3">
+              {roles.map((role) => (
+                <li key={role} className="flex items-start gap-3 text-slate-200 text-sm font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#f1711c] mt-1.5 flex-shrink-0" />
+                  {role}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className={roles.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}>
+          <span className="text-[10px] font-black tracking-[0.3em] text-[#f1711c] uppercase block mb-4">FAQ</span>
+          <h2 className="text-2xl md:text-3xl font-black font-headline mb-6">
+            {name} course in Pimpri Chinchwad: common questions
+          </h2>
+          <div className="space-y-4">
+            {faqs.map((f) => (
+              <details key={f.q} className="group p-6 rounded-2xl bg-white/5 border border-white/10" open>
+                <summary className="cursor-pointer text-lg font-bold text-white">{f.q}</summary>
+                <p className="mt-3 text-slate-300 leading-relaxed">{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mt-6 text-sm text-slate-400">
+            Students join from{' '}
+            {AREAS.map((area, i) => (
+              <span key={area.slug}>
+                {i > 0 && (i === AREAS.length - 1 ? ' and ' : ', ')}
+                <Link href={`/courses-near/${area.slug}/`} className="text-[#f1711c] font-bold hover:underline">
+                  {area.name}
+                </Link>
+              </span>
+            ))}
+            .
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
