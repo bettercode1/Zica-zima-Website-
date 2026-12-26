@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { SocialIcon } from 'react-social-icons';
 import { CAMPUS_ADDRESS_FULL, CAMPUS_MAPS_URL } from '@/lib/campus';
+import { AREAS } from '@/lib/areas';
 
 const SOCIAL_LINKS = [
   { id: 'wa', url: 'https://wa.me/919028757041?text=Need%20to%20Know%20More%20about%20Courses', label: 'WhatsApp' },
@@ -265,6 +266,22 @@ export default function Footer() {
             </div>
           </div>
         </div>
+
+        <nav
+          aria-label="Courses near you"
+          className="mt-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs md:justify-start"
+        >
+          <span className="font-black uppercase tracking-[0.2em] text-white">Courses near</span>
+          {AREAS.map((area) => (
+            <Link
+              key={area.slug}
+              href={`/courses-near/${area.slug}/`}
+              className="text-slate-400 transition-colors hover:text-orange-500"
+            >
+              {area.name}
+            </Link>
+          ))}
+        </nav>
 
         <div className="mt-16 md:mt-20 pt-8 md:pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
           <p className="text-slate-500 text-[10px] xs:text-xs md:text-sm font-medium text-center md:text-left">

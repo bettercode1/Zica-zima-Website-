@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 
 import { getAllBlogs } from '@/lib/blogs';
 import { zicaCourses, zimaCourses } from '@/lib/courses';
+import { AREAS } from '@/lib/areas';
 
 const siteUrl = 'https://www.zicazimapcmc.com';
 
@@ -22,6 +23,11 @@ const staticRoutes: Array<{
   { path: '/gallery/', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/director/', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/alumni/', changeFrequency: 'monthly', priority: 0.6 },
+  ...AREAS.map((area) => ({
+    path: `/courses-near/${area.slug}/`,
+    changeFrequency: 'monthly' as const,
+    priority: 0.8,
+  })),
 ];
 
 function getBlogLastModified(createdAt?: { toDate?: () => Date }): Date | undefined {
