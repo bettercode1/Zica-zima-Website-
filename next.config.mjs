@@ -71,6 +71,9 @@ const nextConfig = {
     ],
   },
   experimental: {
+    // Put the page CSS inside the HTML, so the browser does not wait for
+    // separate CSS files before it can paint (big win on HTTP/1.1 + mobile).
+    inlineCss: true,
     optimizePackageImports: [
       'lucide-react',
       'react-icons',
