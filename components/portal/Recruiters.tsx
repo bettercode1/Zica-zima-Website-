@@ -54,6 +54,7 @@ export default function Recruiters({ compact = false }: { compact?: boolean }) {
                   fill
                   sizes="(max-width: 768px) 100px, 160px"
                   loading="lazy"
+                  quality={60}
                   className="object-contain"
                   unoptimized={logo.startsWith('http')}
                 />
