@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { SocialIcon } from 'react-social-icons';
 import { CAMPUS_ADDRESS_FULL, CAMPUS_MAPS_URL } from '@/lib/campus';
 import { AREAS } from '@/lib/areas';
+import { FOOTER_GUIDES } from '@/lib/courseGuides';
 
 const SOCIAL_LINKS = [
   { id: 'wa', url: 'https://wa.me/919028757041?text=Need%20to%20Know%20More%20about%20Courses', label: 'WhatsApp' },
@@ -279,6 +280,18 @@ export default function Footer() {
               className="text-slate-400 transition-colors hover:text-orange-500"
             >
               {area.name}
+            </Link>
+          ))}
+        </nav>
+
+        <nav
+          aria-label="Course guides"
+          className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs md:justify-start"
+        >
+          <span className="font-black uppercase tracking-[0.2em] text-white">Course guides</span>
+          {FOOTER_GUIDES.map((guide) => (
+            <Link key={guide.href} href={guide.href} className="text-slate-400 transition-colors hover:text-orange-500">
+              {guide.title}
             </Link>
           ))}
         </nav>

@@ -14,7 +14,7 @@ const plusJakarta = Plus_Jakarta_Sans({subsets:['latin'],variable:'--font-headli
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.zicazimapcmc.com'),
   title: {
-    default: 'ZICA ZIMA PCMC | Animation, VFX & Filmmaking Institute',
+    default: 'Animation & VFX Institute in Pimpri Chinchwad, Pune | ZICA ZIMA PCMC',
     template: '%s | ZICA ZIMA PCMC',
   },
   description:
@@ -50,13 +50,13 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IN',
     siteName: 'ZICA ZIMA PCMC',
-    title: 'ZICA ZIMA PCMC | Animation, VFX & Filmmaking Institute',
+    title: 'Animation & VFX Institute in Pimpri Chinchwad, Pune | ZICA ZIMA PCMC',
     description:
       'ZICA ZIMA PCMC is an animation, VFX, design, and filmmaking institute in Pimpri Chinchwad, Pune. Explore courses, Saturday demo lectures, and admissions.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ZICA ZIMA PCMC | Animation, VFX & Filmmaking Institute',
+    title: 'Animation & VFX Institute in Pimpri Chinchwad, Pune | ZICA ZIMA PCMC',
     description:
       'ZICA ZIMA PCMC is an animation, VFX, design, and filmmaking institute in Pimpri Chinchwad, Pune. Explore courses, Saturday demo lectures, and admissions.',
   },
