@@ -12,6 +12,7 @@ import { trackWhatsAppClick } from '@/components/analytics/GoogleAnalytics';
 import LazyImage from '@/components/ui/LazyImage';
 import { getCareerRoles, getCourseFaqs } from '@/lib/courseExtras';
 import { AREAS } from '@/lib/areas';
+import { getCourseGuides } from '@/lib/courseGuides';
 
 const Footer = dynamic(() => import("@/components/portal/Footer"), { ssr: false });
 
@@ -277,6 +278,7 @@ function CourseFaqSection({ course }: { course: Course }) {
   const roles = getCareerRoles(course);
   const faqs = getCourseFaqs(course);
   const name = getCourseTabName(course);
+  const guides = getCourseGuides(course);
 
   return (
     <section className="relative z-10 px-4 md:px-12 lg:px-24 pb-20">
@@ -321,6 +323,20 @@ function CourseFaqSection({ course }: { course: Course }) {
             ))}
             .
           </p>
+          {guides.length > 0 && (
+            <nav aria-label={`${name} course guides`} className="mt-6">
+              <h3 className="text-sm font-black uppercase tracking-[0.2em] text-white">Read our guides</h3>
+              <ul className="mt-3 space-y-2">
+                {guides.map((guide) => (
+                  <li key={guide.href}>
+                    <Link href={guide.href} className="text-[#f1711c] font-bold hover:underline">
+                      {guide.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
       </div>
     </section>

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     url: '/',
     siteName: 'ZICA ZIMA PCMC',
-    title: 'ZICA ZIMA PCMC | Animation, VFX & Filmmaking Institute',
+    title: 'Animation & VFX Institute in Pimpri Chinchwad, Pune | ZICA ZIMA PCMC',
     description:
       'ZICA ZIMA PCMC is an animation, VFX, design, and filmmaking institute in Pimpri Chinchwad, Pune. Explore courses, Saturday demo lectures, and admissions.',
   },

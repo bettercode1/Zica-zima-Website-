@@ -1,3 +1,15 @@
+const OLD_DUPLICATE_BLOG_SLUGS = [
+  'how-to-build-a-professional-animation-showreel-skills-projects-and-portfolio-tips',
+  'best-animation-institute-in-pune-and-pcmc-courses-skills-career-opportunities',
+  'digital-marketing-course-after-12th-skills-career-opportunities-fees-and-future-scope',
+  'top-career-opportunities-in-3d-animation-after-12th',
+  'how-to-become-a-3d-animator-in-india-skills-courses-career-opportunities',
+  'video-editing-course-in-pune-skills-software-career-opportunities-and-future-scope',
+  'game-art-vs-game-design-whats-the-difference-skills-required-career-opportunities-in-2026',
+  'technical-seo-skills-2026',
+  'vfx-career-in-india-job-roles-skills-software-future-scope',
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // output: 'export',
@@ -14,6 +26,13 @@ const nextConfig = {
         destination: '/courses/degree/bvoc-animation',
         permanent: true,
       },
+      // Old duplicate addresses that Google still crawls and reports as 404.
+      { source: '/blogs-1', destination: '/blogs/', permanent: true },
+      ...OLD_DUPLICATE_BLOG_SLUGS.map((slug) => ({
+        source: `/blogs/${slug}-2`,
+        destination: `/blogs/${slug}/`,
+        permanent: true,
+      })),
     ];
   },
   images: {
