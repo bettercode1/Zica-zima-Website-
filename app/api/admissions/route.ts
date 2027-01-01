@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps } from 'firebase/app';
 import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { logger } from '@/lib/logger';
+import { sendEnquiryMail } from '@/lib/enquiryMail';
 
 /* ── Firebase client init ── */
 const firebaseConfig = {
@@ -55,28 +56,51 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    /* ── 2. Save to Firestore → "enquiries" collection ── */
-    const db = getDb();
-    const docRef = await addDoc(collection(db, 'enquiries'), {
+    /* ── 2. Email a copy (backup) and save to Firestore → "enquiries" collection ── */
+    const mailPromise = sendEnquiryMail({
+      kind: 'Enquiry',
       name: resolvedName,
       phone: resolvedPhone,
       email: resolvedEmail,
       course: resolvedCourse,
-      category: resolvedCategory,
       location: resolvedLocation,
       message: resolvedMessage,
-      pageUrl: resolvedPageUrl,
-      status: 'new',
       source: resolvedSource,
-      submittedAt: serverTimestamp(),
+      pageUrl: resolvedPageUrl,
     });
 
-    logger.box('ADMISSIONS', `Firestore saved → enquiries/${docRef.id}`);
+    let docId: string | null = null;
+    try {
+      const db = getDb();
+      const docRef = await addDoc(collection(db, 'enquiries'), {
+        name: resolvedName,
+        phone: resolvedPhone,
+        email: resolvedEmail,
+        course: resolvedCourse,
+        category: resolvedCategory,
+        location: resolvedLocation,
+        message: resolvedMessage,
+        pageUrl: resolvedPageUrl,
+        status: 'new',
+        source: resolvedSource,
+        submittedAt: serverTimestamp(),
+      });
+      docId = docRef.id;
+      logger.box('ADMISSIONS', `Firestore saved → enquiries/${docRef.id}`);
+    } catch (dbErr) {
+      logger.error('[Admissions] Firestore save failed:', dbErr);
+    }
+
+    const emailed = await mailPromise;
+    if (!docId && !emailed) {
+      throw new Error('Enquiry was neither saved nor emailed');
+    }
 
     return NextResponse.json({
       success: true,
-      firebaseSaved: true,
-      docId: docRef.id,
+      firebaseSaved: Boolean(docId),
+      emailed,
+      docId,
       collection: 'enquiries'
     }, { status: 200 });
 
